@@ -136,6 +136,32 @@ h1{animation:shine 8s linear infinite;filter:drop-shadow(0 0 8px rgba(110,190,25
 
 .card{--pip:#d9628f}.u1{--ac:var(--peach);--pip:#3d9ae0}.u2{--ac:var(--butter);--pip:#8a7fe6}.u4{--ac:var(--sage);--pip:#2f9a86}.u5{--ac:#9fd4dc;--pip:#2f98ab}.chk{--pip:#2f9a86}
 @media (max-width:760px),(pointer:coarse){body{background-attachment:scroll}}
+
+/* ===== CHRISTMAS BLUE & WHITE ===== */
+:root{--bg:#f3f8ff;--card:#ffffffcc;--ink:#12305f;--soft:#51698f;--sage:#a5c6f2;--butter:#d9e9ff;--peach:#5b9af2;--lilac:#c2d8fb;--line:#d0e1f8;--ice:#d6e6ffcc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1a3a;--card:#142b57a6;--ink:#f2f7ff;--soft:#abc2e6;--sage:#7ea6e8;--butter:#a8c9f7;--peach:#4d8ef2;--lilac:#2d58a8;--line:#254680;--ice:#d6e6ff3d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1a3a;--card:#142b57a6;--ink:#f2f7ff;--soft:#abc2e6;--sage:#7ea6e8;--butter:#a8c9f7;--peach:#4d8ef2;--lilac:#2d58a8;--line:#254680;--ice:#d6e6ff3d;color-scheme:dark}
+body{background:var(--bg)}
+h1{background-image:linear-gradient(90deg,#1c4cb4,#2f78e0,#4f93ee,#2f78e0,#1c4cb4)}
+[data-theme="dark"] h1{background-image:linear-gradient(90deg,#8fc3ff,#ffffff,#b5d6ff,#ffffff,#8fc3ff)}
+.card{--pip:#2f5fcf}
+.u1{--ac:var(--peach);--pip:#2f86e0}.u2{--ac:var(--butter);--pip:#4a78d8}.u4{--ac:var(--sage);--pip:#1f6fb8}.u5{--ac:#bcd6ff;--pip:#2a8fb5}.chk{--pip:#2f6fdb}
+[data-theme="dark"] .card{--pip:#9bbcff}
+[data-theme="dark"] .u1{--pip:#7fc4ff}[data-theme="dark"] .u2{--pip:#a9c6ff}[data-theme="dark"] .u4{--pip:#8fb4ff}[data-theme="dark"] .u5{--pip:#c9ddff}[data-theme="dark"] .chk{--pip:#9bbcff}
+.heart{color:#4a8cf0}
+.aurora{background:linear-gradient(100deg,transparent 5%,rgba(110,170,255,.26) 32%,rgba(200,222,255,.24) 55%,rgba(140,180,255,.16) 75%,transparent 95%)}
+[data-theme="light"] .pt{background:radial-gradient(circle at 35% 35%,#fff,#d5e6ff 65%,#a9c8f5);box-shadow:0 0 6px rgba(90,150,230,.7)}
+[data-theme="dark"] body:before{background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(2,8,26,.5))}
+
+/* ===== TIER COLORS: Tiny cyan, Small sky, Medium periwinkle, Large candy red, Unlimited gold ===== */
+.u1{--ac:#7fd3e6;--pip:#148aa3}.u2{--ac:#8ec3f5;--pip:#2f7fd6}.u3{--ac:#aeb4f2;--pip:#5560d6}.u4{--ac:#f2a6a6;--pip:#d0453f}.u5{--ac:#f2cf7a;--pip:#b98312}
+.u6{--ac:var(--lilac);--pip:#2f5fcf}.u7{--ac:var(--sage);--pip:#1f6fb8}
+[data-theme="dark"] .u1{--ac:#3fb6cf;--pip:#7fe3f5}[data-theme="dark"] .u2{--ac:#4a8cf0;--pip:#8fc2ff}[data-theme="dark"] .u3{--ac:#7a82e8;--pip:#b3b9ff}[data-theme="dark"] .u4{--ac:#e0685f;--pip:#ffa49c}[data-theme="dark"] .u5{--ac:#d9a93a;--pip:#f7d474}
+[data-theme="dark"] .u6{--ac:#4a78c8;--pip:#9bbcff}[data-theme="dark"] .u7{--ac:#6f9ad8;--pip:#8fb4ff}
+#chips button[data-k="Tiny 0-3"]{--tc:#7fd3e6}#chips button[data-k="Small 4-8"]{--tc:#8ec3f5}#chips button[data-k="Medium 9-15"]{--tc:#aeb4f2}#chips button[data-k="Large 16+"]{--tc:#f2a6a6}#chips button[data-k="Unlimited"]{--tc:#f2cf7a}
+[data-theme="dark"] #chips button[data-k="Tiny 0-3"]{--tc:#3fb6cf}[data-theme="dark"] #chips button[data-k="Small 4-8"]{--tc:#4a8cf0}[data-theme="dark"] #chips button[data-k="Medium 9-15"]{--tc:#7a82e8}[data-theme="dark"] #chips button[data-k="Large 16+"]{--tc:#e0685f}[data-theme="dark"] #chips button[data-k="Unlimited"]{--tc:#d9a93a}
+#chips button[data-k]{border-color:var(--tc,var(--line))}
+#chips button[data-k].on{background:var(--tc,var(--peach));border-color:var(--tc,var(--peach));color:#0d1f33;box-shadow:0 0 14px color-mix(in srgb,var(--tc,var(--peach)) 60%,transparent)}
 </style></head><body>
 <div class="bg-blobs"><div class="b1"></div><div class="b2"></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sf" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"><g id="sfa"><path d="M12 2V22M9.3 4.8L12 7.5L14.7 4.8M9.3 19.2L12 16.5L14.7 19.2"/></g><use href="#sfa" transform="rotate(60 12 12)"/><use href="#sfa" transform="rotate(120 12 12)"/></g></symbol></svg>
@@ -199,23 +225,23 @@ h1{animation:shine 8s linear infinite;filter:drop-shadow(0 0 8px rgba(110,190,25
 <div id="count"></div>
 </div>
 <div class="grid sm" id="grid"></div>
-<footer>Made with love (and a warm mug of cocoa) for the Mokoko server</footer>
+<footer>Merry Christmas! Made with love (and a warm mug of cocoa) for the Mokoko server</footer>
 </div>
 <button id="btt" type="button" title="Back to top" aria-label="Back to top">
 <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
 </button>
 <script>
 const $=id=>document.getElementById(id);
-const B=[["Hopper",12],["Observer",12],["Piston",12],["Sticky Piston",12]];
-const G=[["Animals",25,"Pig, Cow, Horse, Sheep, Chicken, Wolf, Rabbit"],["Monsters",15,"Zombie, Skeleton, Slime, Creeper, Enderman"]];
-const L={0:"Bat",1:"Giant",2:"Fox,Frog,Ghast,Glow Squid,Nautilus,Polar Bear,Ravager,Squid,Zombie Horse",3:"Copper Golem,Creaking,Happy Ghast,Iron Golem,Llama,Warden,Wither",4:"Elder Guardian,Goat",5:"Armor Stand,Camel,Cherry Boat,Dark Oak Boat,Dolphin,Donkey,Ender Dragon,Endermite,Jungle Boat,Panda,Parched,Pufferfish,Tropical Fish,Zombie Nautilus",7:"Drowned,Hoglin,Husk,Illusioner,Wither Skeleton",8:"Birch Boat,Evoker,Guardian,Mangrove Boat,Oak Boat,Pale Oak Boat,Spruce Boat,Vindicator",10:"Armadillo,Arrow,Axolotl,Ender Pearl,Fireball,Parrot,Rabbit,Silverfish,Skeleton Horse",12:"Allay,Bee,Blaze,Bogged,Camel Husk,Cave Spider,Chest Minecart,Glow Item Frame,Horse,Magma Cube,Mooshroom,Ocelot,Phantom,Piglin,Piglin Brute,Pillager,Salmon,Shulker,Skeleton,Slime,Sniffer,Spider,Stray,Strider,Sulfur Cube,Tadpole,Turtle,Vex,Villager,Witch,Zoglin,Zombie Villager",14:"Zombie",15:"Chicken,Cod,Cow,Creeper,Enderman,Mule,Wolf,Zombified Piglin",16:"Hopper Minecart",17:"Pig,Sheep",18:"Snow Golem",20:"Item Frame",30:"Mannequin",999:"Acacia Boat,Acacia Chest Boat,Bamboo Chest Raft,Bamboo Raft,Birch Chest Boat,Breeze,Breeze Wind Charge,Cat,Cherry Chest Boat,Command Block Minecart,Dark Oak Chest Boat,Dragon Fireball,Egg,End Crystal,Experience Bottle,Experience Orb,Eye Of Ender,Falling Block,Firework Rocket,Fishing Bobber,Furnace Minecart,Item,Jungle Chest Boat,Lightning Bolt,Lingering Potion,Mangrove Chest Boat,Marker,Minecart,Oak Chest Boat,Ominous Item Spawner,Painting,Pale Oak Chest Boat,Player,Shulker Bullet,Small Fireball,Snowball,Spawner Minecart,Spectral Arrow,Splash Potion,Spruce Chest Boat,Tnt,Tnt Minecart,Trader Llama,Trident,Wandering Trader,Wind Charge,Wither Skull"};
+const B=[["Hopper",24],["Observer",32],["Piston",24],["Sticky Piston",24]];
+const G=[["Animals",35,"Pig, Cow, Horse, Sheep, Chicken, Wolf, Rabbit"],["Monsters",15,"Zombie, Skeleton, Slime, Creeper, Enderman"]];
+const L={0:"Bat",1:"Giant",2:"Acacia Boat,Acacia Chest Boat,Birch Boat,Birch Chest Boat,Cherry Boat,Cherry Chest Boat,Dark Oak Boat,Dark Oak Chest Boat,Fox,Ghast,Glow Squid,Jungle Boat,Jungle Chest Boat,Mangrove Boat,Mangrove Chest Boat,Nautilus,Oak Boat,Oak Chest Boat,Pale Oak Boat,Pale Oak Chest Boat,Polar Bear,Poplar Boat,Poplar Chest Boat,Ravager,Spruce Boat,Spruce Chest Boat,Squid,Zombie Horse",3:"Creaking,Happy Ghast,Iron Golem,Llama,Tadpole,Warden,Wither",4:"Elder Guardian,Goat",5:"Armor Stand,Camel,Dolphin,Donkey,Ender Dragon,Endermite,Frog,Panda,Parched,Pufferfish,Stray,Strider,Tropical Fish,Zombie Nautilus",6:"Sulfur Cube",7:"Drowned,Hoglin,Husk,Illusioner,Wither Skeleton",8:"Copper Golem,Evoker,Guardian,Rabbit,Vindicator",10:"Armadillo,Arrow,Axolotl,Ender Pearl,Fireball,Parrot,Skeleton Horse,Wolf",12:"Allay,Bee,Blaze,Bogged,Breeze,Camel Husk,Cave Spider,Chest Minecart,Glow Item Frame,Horse,Magma Cube,Mooshroom,Ocelot,Phantom,Piglin,Piglin Brute,Pillager,Salmon,Shulker,Skeleton,Slime,Sniffer,Spider,Turtle,Vex,Witch,Zoglin,Zombie Villager",14:"Zombie",15:"Chicken,Cod,Cow,Creeper,Enderman,Mule,Zombified Piglin",16:"Hopper Minecart,Villager",17:"Pig,Sheep",18:"Snow Golem",20:"Cat,Silverfish,Small Fireball",30:"Mannequin",40:"Item Frame",999:"Bamboo Chest Raft,Bamboo Raft,Breeze Wind Charge,Command Block Minecart,Cushion,Dragon Fireball,Egg,End Crystal,Experience Bottle,Experience Orb,Eye Of Ender,Falling Block,Firework Rocket,Fishing Bobber,Furnace Minecart,Item,Lightning Bolt,Lingering Potion,Marker,Minecart,Ominous Item Spawner,Painting,Player,Shulker Bullet,Snowball,Spawner Minecart,Spectral Arrow,Splash Potion,Tnt,Tnt Minecart,Trader Llama,Trident,Wandering Trader,Wind Charge,Wither Skull"};
 const E=[];for(const k in L)L[k].split(",").forEach(n=>E.push({n,m:+k}));
 const TN=["","Tiny","Small","Medium","Large","Unlimited"],tr=m=>m>=999?5:m<=3?1:m<=8?2:m<=15?3:4;
 const F={All:()=>1,"Tiny 0-3":m=>tr(m)==1,"Small 4-8":m=>tr(m)==2,"Medium 9-15":m=>tr(m)==3,"Large 16+":m=>tr(m)==4,Unlimited:m=>m>=999};
-const C={"All":['var(--lilac)','var(--peach)'],"Tiny 0-3":['var(--peach)','var(--butter)'],"Small 4-8":['var(--butter)','var(--sage)'],"Medium 9-15":['var(--sage)','var(--lilac)'],"Large 16+":['#e0679a','var(--lilac)'],"Unlimited":['#2f98ab','var(--sage)']};
+const C={"All":['var(--lilac)','var(--peach)'],"Tiny 0-3":['#5fd0e4','#aee8f2'],"Small 4-8":['#4a8cf0','#9cc8ff'],"Medium 9-15":['#7a82e8','#c3c8ff'],"Large 16+":['#e0685f','#ffc2bd'],"Unlimited":['#e8b84a','#ffe6a8']};
 let cur="All";
-$("blocks").innerHTML=B.map((b,i)=>`<div class="card big u3" style="--i:${i}"><h3>${b[0]}</h3><div class="num">${b[1]}</div><small>max per chunk</small></div>`).join("");
-$("groups").innerHTML=G.map((g,i)=>`<div class="card big u4" style="--i:${i}"><h3>${g[0]}</h3><div class="num">${g[1]}</div><small>combined per 3x3 area</small><div class="tags">${g[2].split(", ").map(t=>`<span>${t}</span>`).join("")}</div></div>`).join("");
+$("blocks").innerHTML=B.map((b,i)=>`<div class="card big u6" style="--i:${i}"><h3>${b[0]}</h3><div class="num">${b[1]}</div><small>max per chunk</small></div>`).join("");
+$("groups").innerHTML=G.map((g,i)=>`<div class="card big u7" style="--i:${i}"><h3>${g[0]}</h3><div class="num">${g[1]}</div><small>combined per 3x3 area</small><div class="tags">${g[2].split(", ").map(t=>`<span>${t}</span>`).join("")}</div></div>`).join("");
 $("chips").innerHTML=Object.keys(F).map(k=>`<button data-k="${k}" class="${k=="All"?"on":""}">${k}</button>`).join("")+`<select id="sort" aria-label="Sort"><option value="n">A-Z</option><option value="lo">Lowest limit</option><option value="hi">Highest limit</option></select>`;
 
 function render(){
@@ -252,7 +278,7 @@ document.addEventListener('keydown', e => {
  if (e.key === 'Escape' && document.activeElement === $("q")) { $("q").value = ""; $("q").blur(); render(); }
 });
 
-(()=>{const c=$("cat"),w=$("cw"),t=c.querySelector(".bub text"),M=["Meow!","Brrr, so cozy!","Warm me up!","Pet me more!","Welcome to Mokoko!","Purr... snowy day!"];let i=0,tm;const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+(()=>{const c=$("cat"),w=$("cw"),t=c.querySelector(".bub text"),M=["Meow!","Merry Christmas!","Brrr, so cozy!","Pet me more!","Welcome to Mokoko!","Purr... snowy day!"];let i=0,tm;const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let off=false;try{off=localStorage.getItem("mk-sound")=="0"}catch(e){}
 let ac;
 
@@ -317,11 +343,11 @@ const grp={};G.forEach(g=>g[2].split(", ").forEach(n=>(grp[n]=grp[n]||[]).push(g
 const opts=[],sel=$("cs");
 [["Blocks (per chunk)",B.map(b=>({n:b[0],l:b[1],u:"chunk"}))],["Mob groups (3x3 area)",G.map(g=>({n:g[0]+" group",l:g[1],u:"area"}))],["Entities (3x3 area)",E.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(e=>({n:e.n,l:e.m,u:"area",g:grp[e.n]}))]].forEach(([t,l])=>{const og=document.createElement("optgroup");og.label=t;l.forEach(o=>{const op=document.createElement("option");op.value=opts.length;op.textContent=o.n;opts.push(o);og.appendChild(op)});sel.appendChild(og)});
 let last="";
-function chk(){const o=opts[sel.value],n=Math.max(0,Math.floor(+$("cn").value||0));let st="",msg,col="#3f9a6c",p=0;
-if(o.l>=999){st="free";msg=o.n+" has no limit.";col="#2f98ab"}
+function chk(){const o=opts[sel.value],n=Math.max(0,Math.floor(+$("cn").value||0));let st="",msg,col="#2f7de0",p=0;
+if(o.l>=999){st="free";msg=o.n+" has no limit.";col="#4aa3ec"}
 else{p=Math.min(n/o.l,1)*100;
 if(!n)msg="Limit: "+o.l+" per "+(o.u=="chunk"?"chunk":"3x3 chunk area")+". Type how many you have.";
-else if(n>o.l){st="over";col="#e0679a";msg="Over by "+(n-o.l)+". Remove "+(n-o.l)+" to stay at the limit of "+o.l+"."}
+else if(n>o.l){st="over";col="#e5534b";msg="Over by "+(n-o.l)+". Remove "+(n-o.l)+" to stay at the limit of "+o.l+"."}
 else if(n==o.l){st="full";col="#e0a02e";msg="Right at the limit of "+o.l+". No room for more."}
 else if(n/o.l>=.8){st="near";col="#e0a02e";msg="Almost full: "+(o.l-n)+" left out of "+o.l+"."}
 else{st="ok";msg="You're good: "+(o.l-n)+" left out of "+o.l+"."}}
