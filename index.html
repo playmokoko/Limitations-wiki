@@ -1226,11 +1226,10 @@
       .navbar.compact .nav-track a { padding: 5px 10px; }
     }
     @media (max-width: 760px) {
-      body { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); }
+      html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 84px); }
       .navbar {
-        position: fixed; left: 8px; right: 8px; top: auto;
-        bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
-        margin: 0; max-width: none; z-index: 60;
+        position: sticky; top: calc(env(safe-area-inset-top, 0px) + 6px);
+        margin: 0 0 10px; max-width: none; z-index: 60;
         flex-wrap: nowrap; justify-content: space-between; gap: 4px;
         padding: 5px 6px; border-radius: 22px;
       }
@@ -1247,9 +1246,7 @@
       .nav-utils { margin-left: 0; gap: 4px; padding-left: 6px; border-left: 1px solid color-mix(in srgb, var(--line) 75%, transparent); }
       .navbar .util-btn { width: 36px; height: 36px; padding: 0; justify-content: center; }
       .navbar .u-lab { display: none; }
-      .set-menu { top: auto; bottom: calc(100% + 10px); }
-      #btt { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); right: 14px; }
-      #toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 90px); }
+      .bar { top: calc(env(safe-area-inset-top, 0px) + 72px); }
     }
   </style>
 </head>
