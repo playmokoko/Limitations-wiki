@@ -1,367 +1,2645 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mokoko Server Limits</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#f7eef4;--card:#fffafca6;--ink:#4b3552;--soft:#8a7391;--sage:#a8cdb5;--butter:#f8dc93;--peach:#f7bfae;--lilac:#d9c6ec;--line:#ecd9e6;--grad1:var(--lilac);--grad2:var(--peach);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a2030;--card:#372a3f99;--ink:#f6e9f2;--soft:#c0a9c9;--line:#4b3a55;--lilac:#5b4472;--sage:#5c8a6f;--butter:#c9a54a;--peach:#c27f6c}}
-:root[data-theme="dark"]{--bg:#2a2030;--card:#372a3f99;--ink:#f6e9f2;--soft:#c0a9c9;--line:#4b3a55;--lilac:#5b4472;--sage:#5c8a6f;--butter:#c9a54a;--peach:#c27f6c}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
-body{margin:0;color:var(--ink);font:400 16px/1.5 Nunito,system-ui,sans-serif}
-.bg-blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg);transition:background .3s}
-.b1,.b2{position:absolute;width:1px;height:1px;border-radius:50%;opacity:.2;transition:box-shadow .8s ease,transform 1.2s ease-in-out}
-.b1{top:10%;left:20%;box-shadow:0 0 60vw 50vw var(--grad1)}
-.b2{bottom:10%;right:20%;box-shadow:0 0 70vw 55vw var(--grad2)}
-.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 18px 60px}
-header{text-align:center;padding:34px 0 10px}
-h1{font:600 clamp(2.2rem,7vw,3.8rem)/1.1 Fredoka,sans-serif;margin:8px 0 6px;letter-spacing:.5px;background:linear-gradient(90deg,#9b72d1,#e0679a,#e0a02e,#5fae86,#9b72d1);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
-h2{font:600 1.5rem Fredoka;margin:38px 0 4px}
-header p,.sub{margin:0 auto;max-width:520px;color:var(--soft)}
-h2+.sub{margin:0 0 12px;max-width:none}
-.cat{width:min(300px,80%);display:block;margin:0 auto;transform-origin:50% 90%;animation:breathe 4s ease-in-out infinite}
-.tail{transform-origin:20px 100px;animation:wag 3s ease-in-out infinite;cursor:pointer}
-.z{animation:fl 3s ease-in-out infinite;font:600 16px Fredoka}.z2{animation-delay:1s}
-@keyframes wag{50%{transform:rotate(-12deg)}}@keyframes fl{0%,100%{opacity:.2}50%{opacity:1}}
-@keyframes shine{to{background-position:200% center}}@keyframes breathe{50%{transform:scaleY(1.035)}}
-@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.95)}to{opacity:1;transform:none}}
-.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:22px}
-.note{background:var(--card);border:2px dashed var(--lilac);border-radius:20px;padding:14px 18px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.note b{font:600 1.05rem Fredoka}.note p{margin:4px 0 0;color:var(--soft);font-size:.92rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:26px 16px;padding-top:14px}
-.grid.sm{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:24px 14px}
-.card{--ac:var(--lilac);--pip:#9b72d1;position:relative;background:var(--card);border:2px solid var(--ac);border-radius:22px;padding:16px;transition:transform .2s,box-shadow .2s;animation:rise .5s backwards;animation-delay:calc(var(--i)*25ms);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.card:hover{transform:translateY(-5px) rotate(-.6deg);box-shadow:0 12px 28px -8px var(--ac)}
-.card:focus-within{border-color:var(--lilac);box-shadow:0 0 0 2px var(--lilac)}
-.card:before,.card:after{content:"";position:absolute;top:-13px;width:0;height:0;border:12px solid transparent;border-bottom:16px solid var(--ac)}
-.card:before{left:20px;border-left-width:8px;border-right-width:16px}
-.card:after{right:20px;border-right-width:8px;border-left-width:16px}
-.u1{--ac:var(--peach);--pip:#e0679a}.u2{--ac:var(--butter);--pip:#e0a02e}.u4{--ac:var(--sage);--pip:#3f9a6c}.u5{--ac:#9fd4dc;--pip:#2f98ab}
-.card h3{font:600 1.05rem Fredoka;margin:0}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.num{font:600 2rem/1 Fredoka;color:var(--pip)}
-.lab{font:600 .78rem Fredoka;color:var(--pip)}
-.big .num{font-size:3rem}.big small{display:block;color:var(--soft);font-size:.85rem}
-.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
-.tags span{background:var(--lilac);border-radius:12px;padding:2px 10px;font-size:.78rem;font-weight:700}
-.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent);padding:12px 0;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-input{width:100%;padding:12px 18px;border-radius:30px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-input:focus,button:focus-visible,select:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
-.kb{position:absolute;right:25px;top:23px;font-size:.7rem;color:var(--soft);pointer-events:none;background:var(--line);padding:2px 8px;border-radius:8px;font-weight:700;transition:opacity .2s}
-input:focus + .kb, input:not(:placeholder-shown) + .kb {opacity:0}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
-button{font:600 .9rem Nunito;padding:7px 15px;border-radius:20px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .15s,background .2s;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-button:hover{transform:translateY(-2px)}button:active{transform:scale(.92)}
-button.on{background:var(--sage);border-color:var(--sage);color:#1f2d25;box-shadow:0 0 16px var(--sage)}
-#sort{margin-left:auto;padding:7px 12px;border-radius:20px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#count{color:var(--soft);margin:8px 2px 0}
-.catwrap{position:relative;width:min(300px,80%);margin:0 auto}
-.catwrap .cat{width:100%;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.catwrap:hover .cat{filter:drop-shadow(0 0 3px rgba(120,190,255,.85))}
-.cat,.cat:focus,.cat:active{outline:none;user-select:none;-webkit-user-select:none}
-.cat:focus-visible{filter:drop-shadow(0 0 8px #9b72d1)}
-.eO{display:none}.bub{opacity:0;transition:opacity .2s}
-.awake .eC{display:none}.awake .eO{display:inline}.awake .bub{opacity:1}
-.awake .z{animation:none;opacity:0}.awake .tail{animation-duration:.5s}
-.shocked .tail{animation:tailShock .2s ease-in-out infinite}
-@keyframes tailShock{0%,100%{transform:rotate(10deg)}50%{transform:rotate(-30deg) scale(1.1)}}
-.pupil{transition:r .3s, transform .1s}
-[data-theme="dark"] .awake .pupil{r:6.5px}
-.heart{position:absolute;pointer-events:none;color:#e0679a;font-size:22px;animation:up 1.5s ease-out both}
-@keyframes up{from{opacity:1;transform:translateY(0) scale(.6)}to{opacity:0;transform:translateY(-100px) scale(1.2)}}
-.pt{position:fixed;top:-30px;z-index:0;pointer-events:none;background:linear-gradient(135deg,#ffdce9,#f4a3c3);border-radius:150% 0 150% 0;box-shadow:0 0 6px rgba(244,163,195,.5);animation:petalFall linear infinite,petalSpin ease-in-out infinite alternate}
-@keyframes petalFall{0%{transform:translate(0,0);opacity:0}8%{opacity:.9}50%{transform:translate(calc(var(--sw)*-.6),55vh)}92%{opacity:.9}100%{transform:translate(var(--sw),108vh);opacity:0}}
-@keyframes petalSpin{from{rotate:0deg}to{rotate:300deg}}
-.nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding-top:16px}
-.nav a{font:600 .9rem Nunito;padding:7px 16px;border-radius:20px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.nav a[aria-current]{background:var(--lilac);border-color:var(--lilac)}
-.chk{--ac:var(--sage);--pip:#3f9a6c;max-width:640px;cursor:default}
-.row2{display:flex;gap:10px;flex-wrap:wrap}
-#cs{flex:1;min-width:180px;padding:12px 14px;border-radius:30px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#cn{width:110px;flex:none;padding:12px 14px;border-radius:30px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.track{height:16px;border-radius:10px;background:color-mix(in srgb,var(--ink) 14%,transparent);margin:16px 0 10px;overflow:hidden}
-#cb{height:100%;width:0;border-radius:10px;background:var(--pip);transition:width .4s,background .3s}
-#cr{font-weight:600}
-footer{text-align:center;color:var(--soft);padding:40px 0 0}
-.empty{grid-column:1 / -1;text-align:center;padding:50px 20px;color:var(--soft);animation:rise .5s backwards;background:var(--card);border:2px dashed var(--line);border-radius:24px;backdrop-filter:blur(12px)}
-.empty .e-icon{font-size:4rem;margin-bottom:10px;display:inline-block;animation:breathe 3s ease-in-out infinite}
-.empty h2{font-family:Fredoka,sans-serif;color:var(--ink);margin:0 0 10px;font-size:1.6rem}
-#btt{position:fixed;bottom:30px;right:30px;z-index:50;width:48px;height:48px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:var(--card);border:2px solid var(--lilac);color:var(--ink);opacity:0;pointer-events:none;transform:translateY(20px);transition:all .3s cubic-bezier(.4,0,.2,1);box-shadow:0 8px 24px rgba(0,0,0,.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#btt.show{opacity:1;pointer-events:auto;transform:translateY(0)}
-#btt:hover{transform:translateY(-5px);background:var(--lilac);color:#fff;box-shadow:0 12px 28px rgba(0,0,0,.15)}
-#btt svg{width:22px;height:22px}
-@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-/* ===== WINTER ===== */
-:root{--bg:#e8f1f9;--card:#ffffffb8;--ink:#1c3249;--soft:#58748c;--sage:#7cc4bb;--butter:#cfe4f6;--peach:#6db4e8;--lilac:#bdd2f2;--line:#c4d9ea;--ice:#a8cbe8aa;--c-exotic:#d63e55;--c-legendary:#e39a1c;--c-cosmic:#6f63e0;--c-divine:#12a8c4;--c-celestial:#27b45a;--c-secret:#d94a8f}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1524;--card:#13253d99;--ink:#e6f1fb;--soft:#9db7cf;--sage:#5fb5a8;--butter:#a9d3f0;--peach:#5aa9e6;--lilac:#34598f;--line:#25405d;--ice:#9ccaf036;--c-exotic:#ff6a7d;--c-legendary:#ffb84a;--c-cosmic:#a79cff;--c-divine:#5ce1e6;--c-celestial:#6af0a0;--c-secret:#ff7fb8}}
-:root[data-theme="dark"]{--bg:#0a1524;--card:#13253d99;--ink:#e6f1fb;--soft:#9db7cf;--sage:#5fb5a8;--butter:#a9d3f0;--peach:#5aa9e6;--lilac:#34598f;--line:#25405d;--ice:#9ccaf036;--c-exotic:#ff6a7d;--c-legendary:#ffb84a;--c-cosmic:#a79cff;--c-divine:#5ce1e6;--c-celestial:#6af0a0;--c-secret:#ff7fb8}
-h1{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(2.2rem,7.5vw,3.9rem);line-height:1.15;background-image:linear-gradient(90deg,#3f8fe0,#5cc7e8,#8a7fe6,#46c3b0,#3f8fe0);animation:shine 8s linear infinite,frost 4s ease-in-out infinite alternate}
-@keyframes frost{from{filter:drop-shadow(0 0 6px rgba(110,190,255,.25))}to{filter:drop-shadow(0 0 16px rgba(110,190,255,.55))}}
-[data-theme="dark"] .card h3{text-shadow:0 0 12px color-mix(in srgb,var(--pip) 45%,transparent)}
-button.on,button[data-k="Favs"].on{background:var(--peach);border-color:var(--peach);color:#0d1f33;box-shadow:0 0 16px color-mix(in srgb,var(--peach) 65%,transparent)}
-.sub button.on{background:var(--lilac);border-color:var(--lilac);color:var(--ink);box-shadow:0 0 12px var(--lilac)}
-.tags .lv{color:#12263a}
-button.fav-btn.on{color:#ef6f91;filter:drop-shadow(0 2px 6px rgba(239,111,145,.5))}
-dialog::backdrop{background:rgba(5,14,28,.65)}
-.cat{filter:drop-shadow(0 0 3px rgba(120,190,255,.85))}
-.pt{background:radial-gradient(circle at 35% 35%,#fff,#e4f1ff 65%,#c3dcf5);border-radius:50%;box-shadow:0 0 6px rgba(150,200,255,.8)}.pt:nth-child(4n){filter:blur(1.2px)}
-[data-theme="dark"] body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(2,8,18,.5))}
-.deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.aurora{position:absolute;left:-10%;right:-10%;top:0;height:50vh;background:linear-gradient(100deg,transparent 5%,rgba(70,220,200,.26) 32%,rgba(110,160,255,.24) 55%,rgba(170,130,255,.16) 75%,transparent 95%);filter:blur(40px);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);animation:aur 16s ease-in-out infinite alternate}
-[data-theme="light"] .aurora{opacity:.35}
-@keyframes aur{to{transform:translateX(7%) skewX(-8deg)}}
-.moon{position:absolute;top:70px;right:6vw;width:min(130px,20vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#e4f2ff 55%,#bcd8f2);box-shadow:0 0 60px 18px rgba(170,210,255,.28),0 0 160px 60px rgba(120,180,255,.12);opacity:.85}
-[data-theme="light"] .moon{opacity:.45}
-.mist{position:absolute;left:-20%;right:-20%;bottom:-10px;height:28vh;background:radial-gradient(ellipse at 25% 100%,rgba(215,235,255,.3),transparent 60%),radial-gradient(ellipse at 75% 100%,rgba(150,200,255,.22),transparent 60%);filter:blur(18px);animation:mistMove 22s ease-in-out infinite alternate}
-[data-theme="light"] .mist{background:radial-gradient(ellipse at 25% 100%,rgba(255,255,255,.8),transparent 60%),radial-gradient(ellipse at 75% 100%,rgba(190,220,250,.6),transparent 60%)}
-@keyframes mistMove{to{transform:translateX(8%)}}
-.icicles{position:absolute;top:0;left:0;width:100%;height:54px;fill:var(--ice)}
-.crystal{position:absolute;width:56px;color:#cfe6ff;opacity:.16;animation:cdrift 14s ease-in-out infinite alternate}
-[data-theme="light"] .crystal{color:#6f9fd0;opacity:.22}
-.c1{left:3%;top:38%}.c2{right:4%;top:62%;width:42px;animation-delay:-4s}.c3{left:12%;top:80%;width:34px;animation-delay:-8s}
-@keyframes cdrift{from{transform:translate(0,0) rotate(0)}to{transform:translate(22px,-30px) rotate(60deg)}}
-.cs{display:none;pointer-events:none}
-#cat[data-cs="beanie"] .cs-b,#cat[data-cs="scarf"] .cs-s,#cat[data-cs="muffs"] .cs-e,#cat[data-cs="crown"] .cs-c,#cat[data-cs="hood"] .cs-h{display:inline}
-@media (max-width:760px),(pointer:coarse){
-.card,.empty,button,select,input[type="text"],.bar,dialog{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.card{background:color-mix(in srgb,var(--card) 80%,var(--bg));animation-name:rise!important}
-.bar{background:color-mix(in srgb,var(--bg) 94%,var(--card))}
-.mist,.aurora{filter:none;animation:none}
-h1{animation:shine 8s linear infinite;filter:drop-shadow(0 0 8px rgba(110,190,255,.35))}
-.pt{box-shadow:none}.pt:nth-of-type(2n){display:none}
-.moon{box-shadow:0 0 30px 8px rgba(170,210,255,.25)}
-[data-theme="dark"] body:before{display:none}
-.sc .pt,.sc .crystal,.sc .mist,.sc .aurora,.sc h1{animation-play-state:paused}
-}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mokoko Server Limits</title>
+  <meta name="description" content="Block, mob and entity limits for the Mokoko Minecraft server, with a live limit checker and group calculator.">
+  <meta name="theme-color" content="#0a1a3a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E❄️%3C/text%3E%3C/svg%3E">
+  <script>(function(){var d=document.documentElement,t="dark";try{t=localStorage.getItem("mk-theme")||(matchMedia("(prefers-color-scheme:light)").matches?"light":"dark");var c=localStorage.getItem("mk-calm");if(c==="1"||(c===null&&matchMedia("(prefers-reduced-motion:reduce)").matches))d.classList.add("calm")}catch(e){}d.dataset.theme=t})()</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       UNIFIED CHRISTMAS BLUE, WHITE & WARM GOLD THEME
+       ========================================================= */
+    :root {
+      --bg: #f3f8ff;
+      --bg-deep: #e4effd;
+      --card: #ffffffdc;
+      --card-shine: rgba(255, 255, 255, 0.85);
+      --ink: #112a52;
+      --soft: #4e688f;
+      --accent: #357cf2;
+      --accent-soft: #c7ddff;
+      --gold: #e0a028;
+      --gold-bright: #f6c967;
+      --gold-glow: rgba(224, 160, 40, 0.4);
+      --candy: #e05263;
+      --line: #cde0f7;
+      --ice: #d6e7ffcc;
+      --grad1: #bdd6ff;
+      --grad2: #f8dfa5;
 
-.card{--pip:#d9628f}.u1{--ac:var(--peach);--pip:#3d9ae0}.u2{--ac:var(--butter);--pip:#8a7fe6}.u4{--ac:var(--sage);--pip:#2f9a86}.u5{--ac:#9fd4dc;--pip:#2f98ab}.chk{--pip:#2f9a86}
-@media (max-width:760px),(pointer:coarse){body{background-attachment:scroll}}
+      /* Tier Colors (Light) */
+      --t0-ac: #d97a82; --t0-pip: #b8323f; /* Bat / Disabled */
+      --t1-ac: #6ecae0; --t1-pip: #0e7c96; /* Tiny 1-3 */
+      --t2-ac: #84bcf5; --t2-pip: #236fc7; /* Small 4-8 */
+      --t3-ac: #a5abf2; --t3-pip: #4c55c9; /* Medium 9-15 */
+      --t4-ac: #f09e9e; --t4-pip: #c73b36; /* Large 16+ */
+      --t5-ac: #eccb72; --t5-pip: #a67208; /* Unlimited */
+      --t6-ac: #9ec0f5; --t6-pip: #2659c2; /* Blocks */
+      --t7-ac: #88b8f0; --t7-pip: #1b66b0; /* Groups */
+    }
 
-/* ===== CHRISTMAS BLUE & WHITE ===== */
-:root{--bg:#f3f8ff;--card:#ffffffcc;--ink:#12305f;--soft:#51698f;--sage:#a5c6f2;--butter:#d9e9ff;--peach:#5b9af2;--lilac:#c2d8fb;--line:#d0e1f8;--ice:#d6e6ffcc}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1a3a;--card:#142b57a6;--ink:#f2f7ff;--soft:#abc2e6;--sage:#7ea6e8;--butter:#a8c9f7;--peach:#4d8ef2;--lilac:#2d58a8;--line:#254680;--ice:#d6e6ff3d;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0a1a3a;--card:#142b57a6;--ink:#f2f7ff;--soft:#abc2e6;--sage:#7ea6e8;--butter:#a8c9f7;--peach:#4d8ef2;--lilac:#2d58a8;--line:#254680;--ice:#d6e6ff3d;color-scheme:dark}
-body{background:var(--bg)}
-h1{background-image:linear-gradient(90deg,#1c4cb4,#2f78e0,#4f93ee,#2f78e0,#1c4cb4)}
-[data-theme="dark"] h1{background-image:linear-gradient(90deg,#8fc3ff,#ffffff,#b5d6ff,#ffffff,#8fc3ff)}
-.card{--pip:#2f5fcf}
-.u1{--ac:var(--peach);--pip:#2f86e0}.u2{--ac:var(--butter);--pip:#4a78d8}.u4{--ac:var(--sage);--pip:#1f6fb8}.u5{--ac:#bcd6ff;--pip:#2a8fb5}.chk{--pip:#2f6fdb}
-[data-theme="dark"] .card{--pip:#9bbcff}
-[data-theme="dark"] .u1{--pip:#7fc4ff}[data-theme="dark"] .u2{--pip:#a9c6ff}[data-theme="dark"] .u4{--pip:#8fb4ff}[data-theme="dark"] .u5{--pip:#c9ddff}[data-theme="dark"] .chk{--pip:#9bbcff}
-.heart{color:#4a8cf0}
-.aurora{background:linear-gradient(100deg,transparent 5%,rgba(110,170,255,.26) 32%,rgba(200,222,255,.24) 55%,rgba(140,180,255,.16) 75%,transparent 95%)}
-[data-theme="light"] .pt{background:radial-gradient(circle at 35% 35%,#fff,#d5e6ff 65%,#a9c8f5);box-shadow:0 0 6px rgba(90,150,230,.7)}
-[data-theme="dark"] body:before{background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(2,8,26,.5))}
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0a1a3a;
+        --bg-deep: #061026;
+        --card: #132852b5;
+        --card-shine: rgba(215, 236, 255, 0.22);
+        --ink: #f0f6ff;
+        --soft: #a4bde3;
+        --accent: #5fa0ff;
+        --accent-soft: #264c94;
+        --gold: #f6c967;
+        --gold-bright: #ffe196;
+        --gold-glow: rgba(246, 201, 103, 0.42);
+        --candy: #ff7383;
+        --line: #213f78;
+        --ice: #d6e6ff30;
+        --grad1: #23478c;
+        --grad2: #6b5222;
+        color-scheme: dark;
 
-/* ===== TIER COLORS: Tiny cyan, Small sky, Medium periwinkle, Large candy red, Unlimited gold ===== */
-.u1{--ac:#7fd3e6;--pip:#148aa3}.u2{--ac:#8ec3f5;--pip:#2f7fd6}.u3{--ac:#aeb4f2;--pip:#5560d6}.u4{--ac:#f2a6a6;--pip:#d0453f}.u5{--ac:#f2cf7a;--pip:#b98312}
-.u6{--ac:var(--lilac);--pip:#2f5fcf}.u7{--ac:var(--sage);--pip:#1f6fb8}
-[data-theme="dark"] .u1{--ac:#3fb6cf;--pip:#7fe3f5}[data-theme="dark"] .u2{--ac:#4a8cf0;--pip:#8fc2ff}[data-theme="dark"] .u3{--ac:#7a82e8;--pip:#b3b9ff}[data-theme="dark"] .u4{--ac:#e0685f;--pip:#ffa49c}[data-theme="dark"] .u5{--ac:#d9a93a;--pip:#f7d474}
-[data-theme="dark"] .u6{--ac:#4a78c8;--pip:#9bbcff}[data-theme="dark"] .u7{--ac:#6f9ad8;--pip:#8fb4ff}
-#chips button[data-k="Tiny 0-3"]{--tc:#7fd3e6}#chips button[data-k="Small 4-8"]{--tc:#8ec3f5}#chips button[data-k="Medium 9-15"]{--tc:#aeb4f2}#chips button[data-k="Large 16+"]{--tc:#f2a6a6}#chips button[data-k="Unlimited"]{--tc:#f2cf7a}
-[data-theme="dark"] #chips button[data-k="Tiny 0-3"]{--tc:#3fb6cf}[data-theme="dark"] #chips button[data-k="Small 4-8"]{--tc:#4a8cf0}[data-theme="dark"] #chips button[data-k="Medium 9-15"]{--tc:#7a82e8}[data-theme="dark"] #chips button[data-k="Large 16+"]{--tc:#e0685f}[data-theme="dark"] #chips button[data-k="Unlimited"]{--tc:#d9a93a}
-#chips button[data-k]{border-color:var(--tc,var(--line))}
-#chips button[data-k].on{background:var(--tc,var(--peach));border-color:var(--tc,var(--peach));color:#0d1f33;box-shadow:0 0 14px color-mix(in srgb,var(--tc,var(--peach)) 60%,transparent)}
-</style></head><body>
-<div class="bg-blobs"><div class="b1"></div><div class="b2"></div></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sf" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"><g id="sfa"><path d="M12 2V22M9.3 4.8L12 7.5L14.7 4.8M9.3 19.2L12 16.5L14.7 19.2"/></g><use href="#sfa" transform="rotate(60 12 12)"/><use href="#sfa" transform="rotate(120 12 12)"/></g></symbol></svg>
-<div class="deco" aria-hidden="true"><div class="aurora"></div><div class="moon"></div><div class="mist"></div>
-<svg class="icicles" viewBox="0 0 1200 54" preserveAspectRatio="none"><path d="M0 0 L0 0 L25.0 23 L50 0 L50 0 L75.0 17 L100 0 L100 0 L120.0 48 L140 0 L140 0 L160.0 37 L180 0 L180 0 L210.0 17 L240 0 L240 0 L270.0 27 L300 0 L300 0 L320.0 19 L340 0 L340 0 L365.0 40 L390 0 L390 0 L410.0 29 L430 0 L430 0 L450.0 49 L470 0 L470 0 L495.0 17 L520 0 L520 0 L550.0 21 L580 0 L580 0 L600.0 51 L620 0 L620 0 L640.0 50 L660 0 L660 0 L690.0 39 L720 0 L720 0 L740.0 28 L760 0 L760 0 L780.0 49 L800 0 L800 0 L820.0 32 L840 0 L840 0 L865.0 23 L890 0 L890 0 L920.0 21 L950 0 L950 0 L980.0 33 L1010 0 L1010 0 L1040.0 25 L1070 0 L1070 0 L1090.0 51 L1110 0 L1110 0 L1140.0 26 L1170 0 L1170 0 L1195.0 20 L1220 0 L1200 0Z"/></svg>
-<svg class="crystal c1" viewBox="0 0 24 24"><use href="#sf"/></svg><svg class="crystal c2" viewBox="0 0 24 24"><use href="#sf"/></svg><svg class="crystal c3" viewBox="0 0 24 24"><use href="#sf"/></svg></div>
-<div class="wrap">
-<nav class="nav"><button id="tg" type="button">Light mode</button><button id="sn" type="button">Sound: on</button><button id="cst" type="button">Outfit: Beanie</button></nav>
-<header>
-<div class="catwrap" id="cw"><svg class="cat" id="cat" data-cs="beanie" viewBox="0 0 300 150" role="button" tabindex="0" aria-label="Sleepy cat. Press to wake it up">
-<g id="c-body">
-<ellipse cx="150" cy="128" rx="120" ry="18" fill="#a9cdf0"/>
-<path d="M35 95 Q30 140 70 140 H230 Q270 140 265 95Z" fill="#6f9fd6"/>
-<path d="M90 100Q85 125 95 140M130 104Q125 128 130 140M170 104Q175 128 170 140M210 100Q215 125 205 140" stroke="#4a76ad" stroke-width="3" fill="none"/>
-<ellipse cx="150" cy="92" rx="95" ry="38" fill="#2b2036"/>
-</g>
-<g id="c-tail" class="tail"><path d="M30 100 Q5 70 38 62" stroke="#2b2036" stroke-width="14" fill="none" stroke-linecap="round"/></g>
-<g id="c-head">
-<circle cx="190" cy="78" r="38" fill="#2b2036"/>
-<path d="M160 52 L164 22 L186 44Z M200 44 L222 22 L226 54Z" fill="#2b2036"/>
-<path d="M166 44 L167 31 L178 42Z M208 42 L219 31 L220 46Z" fill="#b05a8a"/>
-<g class="cs cs-b"><path d="M156 62C156 14 226 14 226 62Z" fill="#4f86c6"/><path d="M170 58C168 38 174 28 180 24M192 58V22M214 58C216 38 210 28 204 24" stroke="#3b6aa5" stroke-width="2" fill="none"/><rect x="152" y="54" width="78" height="13" rx="6.5" fill="#e8f2fb"/><circle cx="191" cy="19" r="8" fill="#fff" stroke="#cfe3f5" stroke-width="2"/></g>
-<g class="cs cs-s"><path d="M154 104Q190 124 228 104L230 117Q192 138 152 117Z" fill="#3aa7b5"/><path d="M170 112L172 125M190 116L191 129M210 112L209 125" stroke="#fff" stroke-width="3" opacity=".8"/><path d="M204 120L220 116L226 142L208 146Z" fill="#3aa7b5"/><path d="M207 131L224 127" stroke="#fff" stroke-width="3" opacity=".8"/></g>
-<g class="cs cs-e"><path d="M153 76Q150 28 191 28Q232 28 229 76" stroke="#8fa3b8" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="152" cy="78" r="14" fill="#5aa9e6"/><circle cx="152" cy="78" r="8" fill="#d7ecfc"/><circle cx="230" cy="78" r="14" fill="#5aa9e6"/><circle cx="230" cy="78" r="8" fill="#d7ecfc"/></g>
-<g class="cs cs-c"><path d="M158 52L164 24L177 42L190 18L203 42L216 24L222 52Z" fill="#c9e9ff" stroke="#7fc4e8" stroke-width="2" stroke-linejoin="round"/><circle cx="190" cy="40" r="3.5" fill="#fff"/><circle cx="170" cy="45" r="2" fill="#fff"/><circle cx="210" cy="45" r="2" fill="#fff"/></g>
-<g class="cs cs-h"><circle cx="190" cy="78" r="44" fill="none" stroke="#4f86c6" stroke-width="10"/><circle cx="190" cy="78" r="36" fill="none" stroke="#f4f9ff" stroke-width="7" stroke-dasharray="9 5" stroke-linecap="round"/></g>
-<g class="eC"><path d="M172 76 q7 6 14 0 M198 76 q7 6 14 0" stroke="#8fe3ff" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-<g class="eO">
-<g id="eyeL"><circle cx="179" cy="76" r="5" fill="#8fe3ff" class="pupil"/><circle cx="181" cy="74" r="1.8" fill="#fff"/></g>
-<g id="eyeR"><circle cx="205" cy="76" r="5" fill="#8fe3ff" class="pupil"/><circle cx="207" cy="74" r="1.8" fill="#fff"/></g>
-</g>
-<path d="M189 87 h6 l-3 4z" fill="#e58a8a"/><path d="M192 91 q-4 6 -9 3 M192 91 q4 6 9 3" stroke="#cdb8e8" stroke-width="2" fill="none"/>
-<circle cx="170" cy="88" r="6" fill="#ff8fb3" opacity=".3"/><circle cx="214" cy="88" r="6" fill="#ff8fb3" opacity=".3"/>
-<path d="M90 88 q8 -10 16 0 M115 84 q8 -10 16 0" stroke="#4f3a6e" stroke-width="5" fill="none" stroke-linecap="round"/>
-</g>
-<text class="z" x="232" y="40" fill="#8a7391">z</text><text class="z z2" x="248" y="24" fill="#8a7391">Z</text>
-<g class="bub"><rect x="-10" y="4" width="160" height="30" rx="15" fill="#eef7ffee" stroke="#5aa9e6" stroke-width="2"/><text x="70" y="24" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" fill="#1d3550">Meow!</text></g>
-</svg></div>
-<h1>Mokoko Server Limits</h1>
-<p>Keeping the server smooth, cozy and calm as a snowy morning. Here is how many blocks and mobs fit in each area.</p>
-</header>
-<div class="notes">
-<div class="note"><b>Blocks count per chunk</b><p>Each single chunk has its own block limit.</p></div>
-<div class="note"><b>Mobs share a 3x3 chunk area</b><p>Entity limits are grouped, so nine chunks around you share one combined limit.</p></div>
-</div>
-<h2>Block placement limits</h2>
-<p class="sub">The most of each block you can place in one chunk.</p>
-<div class="grid" id="blocks"></div>
-<h2>Mob group limits</h2>
-<p class="sub">Combined caps across several mob types. They apply on top of each mob's own limit below.</p>
-<div class="grid" id="groups"></div>
-<h2>Limit checker</h2>
-<p class="sub">Pick something and type how many you have. Blocks count per chunk, mobs per 3x3 chunk area.</p>
-<div class="card chk"><div class="row2"><select id="cs" aria-label="Item"></select><input id="cn" type="number" min="0" value="0" aria-label="How many you have"></div><div class="track"><div id="cb"></div></div><div id="cr"></div></div>
-<h2>Individual entity limits</h2>
-<p class="sub">Max per 3x3 chunk area. Unlimited means no cap.</p>
-<div class="bar" style="position:relative">
-<input id="q" type="search" placeholder="Search a mob or entity…" aria-label="Search">
-<div class="kb">/</div>
-<div class="chips" id="chips"></div>
-<div id="count"></div>
-</div>
-<div class="grid sm" id="grid"></div>
-<footer>Merry Christmas! Made with love (and a warm mug of cocoa) for the Mokoko server</footer>
-</div>
-<button id="btt" type="button" title="Back to top" aria-label="Back to top">
-<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
-</button>
-<script>
-const $=id=>document.getElementById(id);
-const B=[["Hopper",24],["Observer",32],["Piston",24],["Sticky Piston",24]];
-const G=[["Animals",35,"Pig, Cow, Horse, Sheep, Chicken, Wolf, Rabbit"],["Monsters",15,"Zombie, Skeleton, Slime, Creeper, Enderman"]];
-const L={0:"Bat",1:"Giant",2:"Acacia Boat,Acacia Chest Boat,Birch Boat,Birch Chest Boat,Cherry Boat,Cherry Chest Boat,Dark Oak Boat,Dark Oak Chest Boat,Fox,Ghast,Glow Squid,Jungle Boat,Jungle Chest Boat,Mangrove Boat,Mangrove Chest Boat,Nautilus,Oak Boat,Oak Chest Boat,Pale Oak Boat,Pale Oak Chest Boat,Polar Bear,Poplar Boat,Poplar Chest Boat,Ravager,Spruce Boat,Spruce Chest Boat,Squid,Zombie Horse",3:"Creaking,Happy Ghast,Iron Golem,Llama,Tadpole,Warden,Wither",4:"Elder Guardian,Goat",5:"Armor Stand,Camel,Dolphin,Donkey,Ender Dragon,Endermite,Frog,Panda,Parched,Pufferfish,Stray,Strider,Tropical Fish,Zombie Nautilus",6:"Sulfur Cube",7:"Drowned,Hoglin,Husk,Illusioner,Wither Skeleton",8:"Copper Golem,Evoker,Guardian,Rabbit,Vindicator",10:"Armadillo,Arrow,Axolotl,Ender Pearl,Fireball,Parrot,Skeleton Horse,Wolf",12:"Allay,Bee,Blaze,Bogged,Breeze,Camel Husk,Cave Spider,Chest Minecart,Glow Item Frame,Horse,Magma Cube,Mooshroom,Ocelot,Phantom,Piglin,Piglin Brute,Pillager,Salmon,Shulker,Skeleton,Slime,Sniffer,Spider,Turtle,Vex,Witch,Zoglin,Zombie Villager",14:"Zombie",15:"Chicken,Cod,Cow,Creeper,Enderman,Mule,Zombified Piglin",16:"Hopper Minecart,Villager",17:"Pig,Sheep",18:"Snow Golem",20:"Cat,Silverfish,Small Fireball",30:"Mannequin",40:"Item Frame",999:"Bamboo Chest Raft,Bamboo Raft,Breeze Wind Charge,Command Block Minecart,Cushion,Dragon Fireball,Egg,End Crystal,Experience Bottle,Experience Orb,Eye Of Ender,Falling Block,Firework Rocket,Fishing Bobber,Furnace Minecart,Item,Lightning Bolt,Lingering Potion,Marker,Minecart,Ominous Item Spawner,Painting,Player,Shulker Bullet,Snowball,Spawner Minecart,Spectral Arrow,Splash Potion,Tnt,Tnt Minecart,Trader Llama,Trident,Wandering Trader,Wind Charge,Wither Skull"};
-const E=[];for(const k in L)L[k].split(",").forEach(n=>E.push({n,m:+k}));
-const TN=["","Tiny","Small","Medium","Large","Unlimited"],tr=m=>m>=999?5:m<=3?1:m<=8?2:m<=15?3:4;
-const F={All:()=>1,"Tiny 0-3":m=>tr(m)==1,"Small 4-8":m=>tr(m)==2,"Medium 9-15":m=>tr(m)==3,"Large 16+":m=>tr(m)==4,Unlimited:m=>m>=999};
-const C={"All":['var(--lilac)','var(--peach)'],"Tiny 0-3":['#5fd0e4','#aee8f2'],"Small 4-8":['#4a8cf0','#9cc8ff'],"Medium 9-15":['#7a82e8','#c3c8ff'],"Large 16+":['#e0685f','#ffc2bd'],"Unlimited":['#e8b84a','#ffe6a8']};
-let cur="All";
-$("blocks").innerHTML=B.map((b,i)=>`<div class="card big u6" style="--i:${i}"><h3>${b[0]}</h3><div class="num">${b[1]}</div><small>max per chunk</small></div>`).join("");
-$("groups").innerHTML=G.map((g,i)=>`<div class="card big u7" style="--i:${i}"><h3>${g[0]}</h3><div class="num">${g[1]}</div><small>combined per 3x3 area</small><div class="tags">${g[2].split(", ").map(t=>`<span>${t}</span>`).join("")}</div></div>`).join("");
-$("chips").innerHTML=Object.keys(F).map(k=>`<button data-k="${k}" class="${k=="All"?"on":""}">${k}</button>`).join("")+`<select id="sort" aria-label="Sort"><option value="n">A-Z</option><option value="lo">Lowest limit</option><option value="hi">Highest limit</option></select>`;
+        /* Tier Colors (Dark) */
+        --t0-ac: #c95863; --t0-pip: #ff949e;
+        --t1-ac: #37b0cc; --t1-pip: #7ee3f7;
+        --t2-ac: #4789eb; --t2-pip: #8fc2ff;
+        --t3-ac: #7880e6; --t3-pip: #b8beff;
+        --t4-ac: #de665d; --t4-pip: #ffa59e;
+        --t5-ac: #d9a738; --t5-pip: #f9d97c;
+        --t6-ac: #4a78c8; --t6-pip: #9bbcff;
+        --t7-ac: #5c8fd6; --t7-pip: #92c3ff;
+      }
+    }
 
-function render(){
- const q=$("q").value.toLowerCase().trim(),s=$("sort").value;
- const r=E.filter(e=>F[cur](e.m)&&e.n.toLowerCase().includes(q));
- r.sort((x,y)=>s=="lo"?x.m-y.m||x.n.localeCompare(y.n):s=="hi"?y.m-x.m||x.n.localeCompare(y.n):x.n.localeCompare(y.n));
- if(!r.length){
-  $("count").textContent="0 entities";
-  $("grid").innerHTML=`<div class="empty"><div class="e-icon">❄️</div><h2>Nothing here but snow...</h2><p>Try searching for a different mob or clearing your filters.</p></div>`;
-  if(window.catSay && q) window.catSay("Just snow here...");
-  return;
- }
- $("count").textContent=r.length+" of "+E.length+" entities";
- $("grid").innerHTML=r.map((e,n)=>`<div class="card u${tr(e.m)}" style="--i:${Math.min(n,16)}"><div class="row"><h3>${e.n}</h3><span class="num">${e.m>=999?"&infin;":e.m}</span></div><div class="lab">${TN[tr(e.m)]}</div></div>`).join("");
-}
+    :root[data-theme="dark"] {
+      --bg: #0a1a3a;
+      --bg-deep: #061026;
+      --card: #132852b5;
+      --card-shine: rgba(215, 236, 255, 0.22);
+      --ink: #f0f6ff;
+      --soft: #a4bde3;
+      --accent: #5fa0ff;
+      --accent-soft: #264c94;
+      --gold: #f6c967;
+      --gold-bright: #ffe196;
+      --gold-glow: rgba(246, 201, 103, 0.42);
+      --candy: #ff7383;
+      --line: #213f78;
+      --ice: #d6e6ff30;
+      --grad1: #23478c;
+      --grad2: #6b5222;
+      color-scheme: dark;
 
-$("chips").addEventListener("click",e=>{
- const k=e.target.dataset.k;if(!k)return;cur=k;
- document.querySelectorAll("#chips button").forEach(b=>b.classList.toggle("on",b.dataset.k==k));
- document.documentElement.style.setProperty('--grad1',C[k][0]);document.documentElement.style.setProperty('--grad2',C[k][1]);
- document.querySelector('.b1').style.transform=`translate(${Math.random()*10-5}%,${Math.random()*10-5}%) scale(${1+Math.random()*.1})`;
- document.querySelector('.b2').style.transform=`translate(${Math.random()*10-5}%,${Math.random()*10-5}%) scale(${1+Math.random()*.1})`;
- render();
-});
-$("chips").addEventListener("change",render);
-$("q").addEventListener("input",()=>{
- if(!document.getElementById("cat").classList.contains("awake") && $("q").value.trim().length>0 && window.catSay) window.catSay("Looking for something?");
- render();
-});
+      /* Tier Colors (Dark) */
+      --t0-ac: #c95863; --t0-pip: #ff949e;
+      --t1-ac: #37b0cc; --t1-pip: #7ee3f7;
+      --t2-ac: #4789eb; --t2-pip: #8fc2ff;
+      --t3-ac: #7880e6; --t3-pip: #b8beff;
+      --t4-ac: #de665d; --t4-pip: #ffa59e;
+      --t5-ac: #d9a738; --t5-pip: #f9d97c;
+      --t6-ac: #4a78c8; --t6-pip: #9bbcff;
+      --t7-ac: #5c8fd6; --t7-pip: #92c3ff;
+    }
 
-// Pro Keyboard Shortcuts
-document.addEventListener('keydown', e => {
- if (e.key === '/' && document.activeElement !== $("q")) { e.preventDefault(); $("q").focus(); }
- if (e.key === 'Escape' && document.activeElement === $("q")) { $("q").value = ""; $("q").blur(); render(); }
-});
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 18px);
+    }
+    body {
+      margin: 0;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 16px/1.5 Nunito, system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      transition: background .3s, color .3s;
+    }
+    [data-theme="dark"] body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 35%, transparent 50%, rgba(2, 7, 22, .56));
+    }
 
-(()=>{const c=$("cat"),w=$("cw"),t=c.querySelector(".bub text"),M=["Meow!","Merry Christmas!","Brrr, so cozy!","Pet me more!","Welcome to Mokoko!","Purr... snowy day!"];let i=0,tm;const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-let off=false;try{off=localStorage.getItem("mk-sound")=="0"}catch(e){}
-let ac;
+    /* =========================================================
+       AMBIENT WINTER & CHRISTMAS DECORATIONS
+       ========================================================= */
+    .bg-blobs {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      background: var(--bg);
+      transition: background .3s;
+    }
+    .b1, .b2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      border-radius: 50%;
+      opacity: .24;
+      transition: box-shadow .8s ease, transform 1.2s ease-in-out;
+    }
+    .b1 { top: 10%; left: 18%; box-shadow: 0 0 60vw 50vw var(--grad1); }
+    .b2 { bottom: 10%; right: 18%; box-shadow: 0 0 70vw 55vw var(--grad2); }
 
-let mst;function bus(){if(!mst){mst=ac.createGain();mst.gain.value=.9;const dl=ac.createDelay(),fb=ac.createGain(),wt=ac.createGain();dl.delayTime.value=.22;fb.gain.value=.38;wt.gain.value=.35;mst.connect(ac.destination);mst.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wt);wt.connect(ac.destination)}return mst}
-function meow(shocked=false,fast=false){
- if(off)return;
- try{
-  ac=ac||new(window.AudioContext||window.webkitAudioContext)();
-  if(ac.state=="suspended")ac.resume();
-  const t0=ac.currentTime,out=bus();let t=t0;
-  const ramp=(p,a,d,mul,ex)=>a.slice(1).forEach((x,i)=>ex?p.exponentialRampToValueAtTime(x*mul,t+d*(i+1)/(a.length-1)):p.linearRampToValueAtTime(x,t+d*(i+1)/(a.length-1)));
-  const v=(d,fr,ft,w,q,vib,gn,det,low,dest)=>{const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),all=[o];o.type=w;f.type="bandpass";f.Q.value=q;
-   o.frequency.setValueAtTime(fr[0],t);ramp(o.frequency,fr,d,1,1);f.frequency.setValueAtTime(ft[0],t);ramp(f.frequency,ft,d,1,0);
-   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gn,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(f);
-   if(det){const o2=ac.createOscillator();o2.type=w;o2.frequency.setValueAtTime(fr[0]*det,t);ramp(o2.frequency,fr,d,det,1);o2.connect(f);all.push(o2)}
-   if(low){const o3=ac.createOscillator(),g3=ac.createGain();o3.type="triangle";o3.frequency.setValueAtTime(fr[0]/2,t);ramp(o3.frequency,fr,d,.5,1);g3.gain.value=.6;o3.connect(g3);g3.connect(f);all.push(o3)}
-   if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=6;lg.gain.value=vib;l.connect(lg);all.forEach(x=>lg.connect(x.frequency));all.push(l)}
-   f.connect(g);g.connect(dest||out);all.forEach(x=>{x.start(t);x.stop(t+d+.1)})};
-  const hiss=(d,gn)=>{const n=Math.floor(ac.sampleRate*d),buf=ac.createBuffer(1,n,ac.sampleRate),a=buf.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;f.type="highpass";f.frequency.value=4500;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gn,t+d*.15);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(out);s.start(t)};
-  const b=380+Math.random()*110;
-  if(fast){for(let k=0;k<3;k++){t=t0+k*.2;v(.16,[450,250],[1500,300],"sine",2,0,.5,0,0,ac.destination)}return}
-  if(shocked){hiss(.35,.45);t=t0+.22;v(.4,[700,1150,480],[1800,3300,1500],"sawtooth",5,18,.4,1.03,0);return}
-  const cs=c.dataset.cs;
-  if(cs=="beanie"){v(.6,[b*1.1,b*1.5,b*1.25],[900,1400,900],"triangle",1,3,.2,0,0);return}
-  if(cs=="scarf"){v(.8,[b*.9,b*1.1,b*.8],[650,1000,600],"triangle",1,3,.2,0,0);return}
-  if(cs=="muffs"){v(.7,[b*.8,b*.95,b*.7],[400,600,380],"sine",1,2,.25,0,0);return}
-  if(cs=="crown"){[0,.14,.28].forEach((o,i)=>{t=t0+o;v(.3,[1500+i*300,1900+i*300],[2500,3500],"sine",2,0,.14,0,0)});t=t0+.45;v(.45,[b*1.3,b*1.7,b*1.2],[1200,2200,1100],"triangle",2,4,.2,0,0);return}
-  if(cs=="hood"){v(.8,[b,b*1.2,b*.85],[800,1200,750],"triangle",2,4,.22,0,0);return}
-const k=Math.floor(Math.random()*4);
-  if(k==0)v(.8,[b,b*1.5,b*.55],[900,2300,700],"sawtooth",4,8,.32,1.012,1);
-  else if(k==1)v(.95,[b*1.6,b*2,b*1.2],[1500,3000,1500],"triangle",3,14,.32,0,0);
-  else if(k==2)v(.55,[b,b*1.25,b*.9,b*1.3,b*.8],[800,1800,1000,2000,900],"sawtooth",4,0,.3,0,1);
-  else{v(.3,[b*1.4,b*1.8,b*1.1],[2000,3500,1800],"triangle",4,0,.32,0,0);t=t0+.28;hiss(.22,.16)}
- }catch(e){}
-}
-const rc=c.querySelector(".bub rect");function fit(){try{const w=t.getComputedTextLength()+30;rc.setAttribute("x",4);rc.setAttribute("width",w);t.setAttribute("x",4+w/2)}catch(e){}}
-function pet(m,shocked=false,fast=false){if(typeof m!="string")meow(shocked,fast);t.textContent=typeof m=="string"?m:M[i++%M.length];fit();c.classList.add("awake");if(shocked)c.classList.add("shocked");else c.classList.remove("shocked");if(!rm&&!shocked)for(let k=0;k<3;k++){const h=document.createElement("span");h.className=fast?"fish":"heart";h.textContent=fast?"🐟":(()=>{const a=window.mkEM&&mkEM[c.dataset.cs]||["❄️"];return a[Math.floor(Math.random()*a.length)]})();h.style.left=(52+Math.random()*30)+"%";h.style.top=(25+Math.random()*15)+"%";h.style.animationDelay=k*120+"ms";w.appendChild(h);setTimeout(()=>h.remove(),1800)}clearTimeout(tm);tm=setTimeout(()=>{c.classList.remove("awake");c.classList.remove("shocked");$("eyeL").style.transform="";$("eyeR").style.transform="";},3500)}
-const sn=$("sn"),sl=()=>sn.textContent=off?"Sound: off":"Sound: on";sl();sn.onclick=()=>{off=!off;try{localStorage.setItem("mk-sound",off?"0":"1")}catch(e){}sl();if(!off)meow()};
-window.mkSoundOn=()=>!off;window.mkMeow=meow;window.catSay=pet;
+    .deco {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .aurora {
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      top: 0;
+      height: 46vh;
+      background: linear-gradient(100deg, transparent 5%, rgba(105, 175, 255, .25) 28%, rgba(246, 201, 103, .16) 52%, rgba(135, 185, 255, .2) 76%, transparent 95%);
+      filter: blur(42px);
+      -webkit-mask-image: linear-gradient(#000, transparent);
+      mask-image: linear-gradient(#000, transparent);
+      animation: aur 16s ease-in-out infinite alternate;
+    }
+    [data-theme="light"] .aurora { opacity: .4; }
+    @keyframes aur { to { transform: translateX(7%) skewX(-7deg); } }
 
-$("c-tail").addEventListener("click",e=>{e.stopPropagation();pet("Hey! Not the tail!",true)});
-c.addEventListener("click",()=>{pet()});
-c.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();pet()}});
+    .moon {
+      position: absolute;
+      top: 76px;
+      right: 6vw;
+      width: min(122px, 19vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff, #e8f3ff 56%, #bed8f5);
+      box-shadow: 0 0 56px 16px rgba(170, 210, 255, .28), 0 0 150px 55px rgba(120, 180, 255, .12);
+      opacity: .88;
+    }
+    [data-theme="light"] .moon { opacity: .45; }
 
-const el=$("eyeL"),er=$("eyeR");
-document.addEventListener("mousemove",e=>{
-    if(!c.classList.contains("awake")||c.classList.contains("shocked"))return;
-    const r=c.getBoundingClientRect();
-    const cx=r.left+r.width*0.6,cy=r.top+r.height*0.5;
-    const dx = (e.clientX-cx)/80, dy = (e.clientY-cy)/80;
-    const ax=Math.max(-3,Math.min(3,dx));
-    const ay=Math.max(-3,Math.min(1.5,dy));
-    el.style.transform=`translate(${ax}px,${ay}px)`;
-    er.style.transform=`translate(${ax}px,${ay}px)`;
-});
-})();
+    .mist {
+      position: absolute;
+      left: -20%;
+      right: -20%;
+      bottom: -10px;
+      height: 26vh;
+      background:
+        radial-gradient(ellipse at 25% 100%, rgba(215, 235, 255, .26), transparent 60%),
+        radial-gradient(ellipse at 75% 100%, rgba(150, 200, 255, .2), transparent 60%);
+      filter: blur(18px);
+      animation: mistMove 22s ease-in-out infinite alternate;
+    }
+    [data-theme="light"] .mist {
+      background:
+        radial-gradient(ellipse at 25% 100%, rgba(255, 255, 255, .85), transparent 60%),
+        radial-gradient(ellipse at 75% 100%, rgba(190, 220, 250, .55), transparent 60%);
+    }
+    @keyframes mistMove { to { transform: translateX(8%); } }
 
-if(!matchMedia("(prefers-reduced-motion:reduce)").matches)for(let i=0;i<38;i++){const o=document.createElement("i");o.className="pt";const z=3+Math.random()*6;o.style.cssText=`left:${Math.random()*98}%;width:${z}px;height:${z}px;--sw:${Math.random()*240-120}px;animation-duration:${12+Math.random()*10}s,${3+Math.random()*3}s;animation-delay:${-Math.random()*22}s,${-Math.random()*5}s`;document.body.appendChild(o)}
-(()=>{const r=document.documentElement,b=document.getElementById("tg");const dk=()=>r.dataset.theme?r.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;const lab=()=>b.textContent=dk()?"Light mode":"Dark mode";try{const t=localStorage.getItem("mk-theme");if(t)r.dataset.theme=t}catch(e){}lab();b.onclick=()=>{r.dataset.theme=dk()?"light":"dark";try{localStorage.setItem("mk-theme",r.dataset.theme)}catch(e){}lab()}})();
+    .icicles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 46px;
+      fill: var(--ice);
+      opacity: .75;
+    }
 
-const grp={};G.forEach(g=>g[2].split(", ").forEach(n=>(grp[n]=grp[n]||[]).push(g[0]+" ("+g[1]+" combined)")));
-const opts=[],sel=$("cs");
-[["Blocks (per chunk)",B.map(b=>({n:b[0],l:b[1],u:"chunk"}))],["Mob groups (3x3 area)",G.map(g=>({n:g[0]+" group",l:g[1],u:"area"}))],["Entities (3x3 area)",E.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(e=>({n:e.n,l:e.m,u:"area",g:grp[e.n]}))]].forEach(([t,l])=>{const og=document.createElement("optgroup");og.label=t;l.forEach(o=>{const op=document.createElement("option");op.value=opts.length;op.textContent=o.n;opts.push(o);og.appendChild(op)});sel.appendChild(og)});
-let last="";
-function chk(){const o=opts[sel.value],n=Math.max(0,Math.floor(+$("cn").value||0));let st="",msg,col="#2f7de0",p=0;
-if(o.l>=999){st="free";msg=o.n+" has no limit.";col="#4aa3ec"}
-else{p=Math.min(n/o.l,1)*100;
-if(!n)msg="Limit: "+o.l+" per "+(o.u=="chunk"?"chunk":"3x3 chunk area")+". Type how many you have.";
-else if(n>o.l){st="over";col="#e5534b";msg="Over by "+(n-o.l)+". Remove "+(n-o.l)+" to stay at the limit of "+o.l+"."}
-else if(n==o.l){st="full";col="#e0a02e";msg="Right at the limit of "+o.l+". No room for more."}
-else if(n/o.l>=.8){st="near";col="#e0a02e";msg="Almost full: "+(o.l-n)+" left out of "+o.l+"."}
-else{st="ok";msg="You're good: "+(o.l-n)+" left out of "+o.l+"."}}
-$("cb").style.width=p+"%";$("cb").style.background=col;$("cr").textContent=msg+(o.g?" Also counts toward "+o.g.join(" and ")+".":"");
-if(st&&st!=last&&window.catSay)catSay({over:"Too many!",full:"Right at max!",near:"Almost full!",ok:"Purrfect!",free:"No limit!"}[st]);last=st}
-sel.onchange=()=>{last="";chk()};$("cn").oninput=chk;chk();
+    /* Curved SVG Christmas Fairy-Lights Garland */
+    .garland-wrap {
+      position: fixed;
+      top: env(safe-area-inset-top, 0px);
+      left: 0;
+      right: 0;
+      height: 54px;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .garland-svg {
+      width: 100%;
+      height: 54px;
+      display: block;
+    }
+    .garland-wire {
+      fill: none;
+      stroke: color-mix(in srgb, var(--gold) 55%, var(--line));
+      stroke-width: 1.6;
+      opacity: .75;
+    }
+    .gbulb {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: twinkle 3s ease-in-out infinite alternate;
+    }
+    .gbulb.gold { fill: #ffe08a; filter: drop-shadow(0 0 6px rgba(246, 201, 103, .95)); }
+    .gbulb.ice  { fill: #bfe4ff; filter: drop-shadow(0 0 6px rgba(130, 200, 255, .95)); animation-delay: -1s; }
+    .gbulb.red  { fill: #ff7e8d; filter: drop-shadow(0 0 6px rgba(255, 110, 130, .9)); animation-delay: -2s; }
+    [data-theme="light"] .gbulb { opacity: .88; }
+    @keyframes twinkle {
+      0% { opacity: .45; transform: scale(.86); }
+      100% { opacity: 1; transform: scale(1.16); }
+    }
 
-const btt=$("btt");
-window.addEventListener('scroll',()=>{if(window.scrollY>300)btt.classList.add('show');else btt.classList.remove('show')});
-btt.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
-render();
-(()=>{const c=document.getElementById("cat"),B=document.getElementById("cst"),L={beanie:"Beanie",scarf:"Scarf",muffs:"Earmuffs",crown:"Frost Crown",hood:"Parka Hood"},O=Object.keys(L),M={beanie:"Cozy beanie!",scarf:"Nice and snug!",muffs:"Can't hear you!",crown:"Frost royalty!",hood:"Toasty inside!"};
-function go(e){if(e)e.stopPropagation();const n=O[(O.indexOf(c.dataset.cs)+1)%O.length];c.dataset.cs=n;B.textContent="Outfit: "+L[n];try{localStorage.setItem("mk-cs",n)}catch(x){}if(window.catSay)catSay(M[n]);if(window.mkMeow)mkMeow()}
-try{const v=localStorage.getItem("mk-cs");if(O.includes(v)){c.dataset.cs=v;B.textContent="Outfit: "+L[v]}}catch(x){}
-window.mkEM={beanie:["🧶","❄️"],scarf:["🧣","❄️"],muffs:["🎧","❄️"],crown:["👑","❄️"],hood:["☃️","❄️"]};B.onclick=()=>go()})();
-let st;addEventListener("scroll",()=>{document.documentElement.classList.add("sc");clearTimeout(st);st=setTimeout(()=>document.documentElement.classList.remove("sc"),160)},{passive:true});
-</script></body></html>
+    .crystal {
+      position: absolute;
+      width: 52px;
+      color: #cfe6ff;
+      opacity: .16;
+      animation: cdrift 14s ease-in-out infinite alternate;
+    }
+    [data-theme="light"] .crystal { color: #6f9fd0; opacity: .22; }
+    .c1 { left: 3%; top: 36%; }
+    .c2 { right: 4%; top: 60%; width: 40px; animation-delay: -4s; }
+    .c3 { left: 11%; top: 80%; width: 32px; animation-delay: -8s; }
+    @keyframes cdrift {
+      from { transform: translate(0, 0) rotate(0); }
+      to { transform: translate(22px, -30px) rotate(60deg); }
+    }
+
+    /* Falling Snowflakes */
+    .pt {
+      position: fixed;
+      top: -24px;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff, #e4f1ff 65%, #c3dcf5);
+      box-shadow: 0 0 6px rgba(150, 200, 255, .8);
+      animation: snowFall linear infinite, snowSpin ease-in-out infinite alternate;
+    }
+    .pt:nth-child(4n) { filter: blur(1.2px); }
+    [data-theme="light"] .pt {
+      background: radial-gradient(circle at 35% 35%, #fff, #d5e6ff 65%, #a9c8f5);
+      box-shadow: 0 0 6px rgba(90, 150, 230, .65);
+    }
+    @keyframes snowFall {
+      0% { transform: translate(0, 0); opacity: 0; }
+      8% { opacity: .9; }
+      50% { transform: translate(calc(var(--sw) * -.6), 55vh); }
+      92% { opacity: .9; }
+      100% { transform: translate(var(--sw), 108vh); opacity: 0; }
+    }
+    @keyframes snowSpin { from { rotate: 0deg; } to { rotate: 300deg; } }
+
+    /* =========================================================
+       LAYOUT, FLOATING NAVBAR & FESTIVE SECTION HEADERS
+       ========================================================= */
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 18px 24px;
+    }
+
+    /* Sleek Floating Frosted-Glass Top Navbar */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      max-width: 920px;
+      margin: 4px auto 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--card) 82%, transparent);
+      border: 1.5px solid color-mix(in srgb, var(--line) 85%, var(--gold));
+      box-shadow: inset 0 1px 0 var(--card-shine), 0 10px 28px -12px rgba(0, 0, 0, .32);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font: 600 .95rem Fredoka, sans-serif;
+      color: var(--ink);
+      text-decoration: none;
+      background: color-mix(in srgb, var(--gold) 16%, transparent);
+      border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+      transition: transform .15s, background .2s;
+    }
+    .nav-brand:hover {
+      transform: translateY(-1px);
+      background: color-mix(in srgb, var(--gold) 26%, transparent);
+    }
+    .nav-track {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 3px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--bg) 52%, transparent);
+      border: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    }
+    .nav-track a {
+      font: 700 .84rem Nunito, sans-serif;
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: var(--soft);
+      text-decoration: none;
+      transition: color .18s, background .18s;
+    }
+    .nav-track a:hover {
+      color: var(--ink);
+      background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+    }
+    .nav-utils {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 8px;
+      border-left: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+    }
+    .util-btn {
+      font: 700 .82rem Nunito, sans-serif;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1.5px solid color-mix(in srgb, var(--line) 85%, transparent);
+      background: color-mix(in srgb, var(--bg) 45%, var(--card));
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: none;
+      backdrop-filter: none;
+      transition: transform .15s, border-color .2s, background .2s;
+    }
+    .util-btn.icon-only {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      justify-content: center;
+      font-size: .95rem;
+    }
+    .util-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+      background: color-mix(in srgb, var(--gold) 18%, var(--card));
+    }
+
+    button {
+      font: 700 .86rem Nunito, sans-serif;
+      padding: 7px 14px;
+      border-radius: 22px;
+      border: 2px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: inset 0 1px 0 var(--card-shine);
+      transition: transform .15s, background .2s, border-color .2s, box-shadow .2s;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      box-shadow: inset 0 1px 0 var(--card-shine), 0 6px 16px -6px var(--gold-glow);
+    }
+    button:active { transform: scale(.94); }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    header { text-align: center; padding: 18px 0 6px; }
+    h1 {
+      font: 600 clamp(2.2rem, 7vw, 3.85rem)/1.12 Fredoka, sans-serif;
+      margin: 8px 0 6px;
+      letter-spacing: .5px;
+      background: linear-gradient(90deg, #1b4bb3, #2f78e0, #d49424, #2f78e0, #1b4bb3);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shine 8s linear infinite, frost 4s ease-in-out infinite alternate;
+    }
+    [data-theme="dark"] h1 {
+      background-image: linear-gradient(90deg, #8fc3ff, #ffffff, #ffe094, #ffffff, #8fc3ff);
+    }
+    @keyframes shine { to { background-position: 200% center; } }
+    @keyframes frost {
+      from { filter: drop-shadow(0 0 6px rgba(120, 190, 255, .25)); }
+      to { filter: drop-shadow(0 0 16px rgba(246, 201, 103, .45)); }
+    }
+
+    /* Festive Section Header with Pill Badge & Snowflake Divider */
+    .sec-head {
+      margin: 44px 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sec-head h2 {
+      font: 600 1.52rem Fredoka, sans-serif;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sec-badge {
+      font: 700 .74rem Nunito, sans-serif;
+      padding: 3px 10px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--gold) 18%, var(--card));
+      border: 1.5px solid color-mix(in srgb, var(--gold) 55%, var(--line));
+      color: var(--ink);
+      letter-spacing: .2px;
+    }
+    .sec-line {
+      flex: 1;
+      min-width: 60px;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 55%, var(--line)), color-mix(in srgb, var(--accent) 45%, transparent), transparent);
+      position: relative;
+    }
+    .sec-line::after {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-54%);
+      font-size: .78rem;
+      color: var(--gold);
+      text-shadow: 0 0 8px var(--gold-glow);
+    }
+
+    header p, .sub { margin: 0 auto; max-width: 580px; color: var(--soft); }
+    .sec-head + .sub { margin: 0 0 14px; max-width: none; }
+
+    /* =========================================================
+       INTERACTIVE SLEEPY CAT
+       ========================================================= */
+    .catwrap { position: relative; width: min(300px, 80%); margin: 0 auto; }
+    .cat {
+      width: 100%;
+      display: block;
+      margin: 0 auto;
+      cursor: pointer;
+      transform-origin: 50% 90%;
+      animation: breathe 4s ease-in-out infinite;
+      filter: drop-shadow(0 0 4px rgba(120, 190, 255, .8));
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .catwrap:hover .cat { filter: drop-shadow(0 0 8px rgba(246, 201, 103, .65)); }
+    .cat:focus-visible { filter: drop-shadow(0 0 8px var(--gold)); }
+    .tail { transform-origin: 20px 100px; animation: wag 3s ease-in-out infinite; cursor: pointer; }
+    .z { animation: fl 3s ease-in-out infinite; font: 600 16px Fredoka, sans-serif; }
+    .z2 { animation-delay: 1s; }
+    @keyframes wag { 50% { transform: rotate(-12deg); } }
+    @keyframes fl { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+    @keyframes breathe { 50% { transform: scaleY(1.035); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+
+    .eO { display: none; }
+    .bub { opacity: 0; transition: opacity .2s; }
+    .awake .eC { display: none; }
+    .awake .eO { display: inline; }
+    .awake .bub { opacity: 1; }
+    .awake .z { animation: none; opacity: 0; }
+    .awake .tail { animation-duration: .5s; }
+    .shocked .tail { animation: tailShock .2s ease-in-out infinite; }
+    @keyframes tailShock {
+      0%, 100% { transform: rotate(10deg); }
+      50% { transform: rotate(-30deg) scale(1.1); }
+    }
+    .pupil { transition: r .3s, transform .1s; }
+    [data-theme="dark"] .awake .pupil { r: 6.5px; }
+
+    .cs { display: none; pointer-events: none; }
+    #cat[data-cs="beanie"] .cs-b,
+    #cat[data-cs="scarf"] .cs-s,
+    #cat[data-cs="muffs"] .cs-e,
+    #cat[data-cs="crown"] .cs-c,
+    #cat[data-cs="hood"] .cs-h { display: inline; }
+
+    .heart {
+      position: absolute;
+      pointer-events: none;
+      font-size: 22px;
+      animation: up 1.5s ease-out both;
+    }
+    @keyframes up {
+      from { opacity: 1; transform: translateY(0) scale(.6); }
+      to { opacity: 0; transform: translateY(-95px) scale(1.2); }
+    }
+
+    /* =========================================================
+       TOP INFO STRIP (3 DASHED-BORDER GLASS CARDS)
+       ========================================================= */
+    .notes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .note {
+      background: var(--card);
+      border: 2px dashed var(--accent-soft);
+      border-radius: 20px;
+      padding: 15px 18px;
+      box-shadow: inset 0 1px 0 var(--card-shine);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .note.bat-note {
+      border-color: var(--t0-ac);
+      background: color-mix(in srgb, var(--t0-ac) 11%, var(--card));
+    }
+    .note b {
+      font: 600 1.05rem Fredoka, sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .note.bat-note b { color: var(--t0-pip); }
+    .note p { margin: 5px 0 0; color: var(--soft); font-size: .92rem; }
+
+    /* =========================================================
+       CARDS & GRIDS
+       ========================================================= */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 24px 16px;
+      padding-top: 14px;
+    }
+    .grid.sm {
+      grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+      gap: 14px;
+      padding-top: 14px;
+    }
+
+    .card {
+      --ac: var(--accent-soft);
+      --pip: var(--accent);
+      position: relative;
+      background: var(--card);
+      border: 2px solid var(--ac);
+      border-radius: 20px;
+      padding: 15px 16px;
+      box-shadow: inset 0 1px 0 var(--card-shine), 0 6px 18px -12px rgba(0, 0, 0, .35);
+      transition: transform .18s, box-shadow .18s, border-color .18s;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover {
+      transform: translateY(-4px);
+      box-shadow: inset 0 1px 0 var(--card-shine), 0 12px 26px -8px var(--ac), 0 0 0 1px var(--gold-glow);
+    }
+
+    /* Cat ears ONLY on featured cards (Blocks, Groups, Checker) */
+    .card.featured::before,
+    .card.featured::after {
+      content: "";
+      position: absolute;
+      top: -13px;
+      width: 0;
+      height: 0;
+      border: 12px solid transparent;
+      border-bottom: 16px solid var(--ac);
+    }
+    .card.featured::before { left: 20px; border-left-width: 8px; border-right-width: 16px; }
+    .card.featured::after { right: 20px; border-right-width: 8px; border-left-width: 16px; }
+
+    /* Tier color classes */
+    .u0 { --ac: var(--t0-ac); --pip: var(--t0-pip); }
+    .u1 { --ac: var(--t1-ac); --pip: var(--t1-pip); }
+    .u2 { --ac: var(--t2-ac); --pip: var(--t2-pip); }
+    .u3 { --ac: var(--t3-ac); --pip: var(--t3-pip); }
+    .u4 { --ac: var(--t4-ac); --pip: var(--t4-pip); }
+    .u5 { --ac: var(--t5-ac); --pip: var(--t5-pip); }
+    .u6 { --ac: var(--t6-ac); --pip: var(--t6-pip); }
+    .u7 { --ac: var(--t7-ac); --pip: var(--t7-pip); }
+
+    .card h3 {
+      font: 600 1.02rem Fredoka, sans-serif;
+      margin: 0;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    [data-theme="dark"] .card h3 { text-shadow: 0 0 12px color-mix(in srgb, var(--pip) 35%, transparent); }
+
+    .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .num { font: 600 1.9rem/1 Fredoka, sans-serif; color: var(--pip); white-space: nowrap; }
+    .lab { font: 600 .76rem Fredoka, sans-serif; color: var(--pip); }
+    .card-sub { font-size: .78rem; color: var(--soft); margin-top: 4px; line-height: 1.35; }
+    .big .num { font-size: 2.8rem; margin: 4px 0; }
+    .big small { display: block; color: var(--soft); font-size: .85rem; }
+    .grp-note { margin-top: 4px; font-size: .82rem; color: var(--soft); font-weight: 600; }
+
+    /* Group tags & Check Group button */
+    .grp-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .grp-btn {
+      font-size: .76rem;
+      padding: 4px 10px;
+      border-radius: 14px;
+      border-color: var(--gold);
+      background: color-mix(in srgb, var(--gold) 16%, var(--card));
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tag-btn {
+      background: color-mix(in srgb, var(--accent-soft) 50%, var(--card));
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 3px 9px;
+      font-size: .76rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .tag-btn:hover { background: var(--accent-soft); border-color: var(--gold); }
+
+    /* Entity card footer row (tier label + share button) */
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 6px;
+    }
+    .share-btn {
+      padding: 3px 7px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--soft);
+      font-size: .84rem;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+    .share-btn:hover {
+      color: var(--ink);
+      border-color: var(--line);
+      background: color-mix(in srgb, var(--line) 45%, transparent);
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* =========================================================
+       LIMIT CHECKER (SINGLE + GROUP CALCULATOR WITH STEPPERS)
+       ========================================================= */
+    .chk {
+      --ac: var(--t7-ac);
+      --pip: var(--t7-pip);
+      max-width: 780px;
+      margin-top: 16px;
+    }
+    .chk-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .chk-tabs button.on {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #1a1204;
+      box-shadow: 0 0 16px var(--gold-glow);
+    }
+    .row2 { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .chk-search { flex: 1 1 160px; min-width: 140px; }
+    #cs { flex: 2 1 210px; min-width: 170px; }
+    .single-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex: none;
+    }
+    #cn { width: 78px; text-align: center; font-weight: 700; padding: 10px 8px; }
+
+    input, select {
+      padding: 10px 14px;
+      border-radius: 24px;
+      border: 2px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .track {
+      height: 15px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--ink) 14%, transparent);
+      margin: 14px 0 10px;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      width: 0;
+      border-radius: 10px;
+      background: var(--pip);
+      transition: width .35s ease, background .25s ease;
+    }
+    #cr, #gcr { font-weight: 700; font-size: .95rem; }
+
+    /* Group Calculator Grid with +/- Steppers */
+    .grp-switch { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .grp-switch button.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .grp-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 10px;
+    }
+    .grp-field {
+      background: color-mix(in srgb, var(--bg) 55%, var(--card));
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .grp-field.warn { border-color: #e5534b; background: color-mix(in srgb, #e5534b 13%, var(--card)); }
+    .grp-field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+    .grp-field label span { color: var(--soft); font-weight: 600; font-size: .75rem; }
+    .grp-field.warn label span { color: #e5534b; }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .step-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 12px;
+      justify-content: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      flex: none;
+    }
+    .stepper .step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+    }
+    .stepper input {
+      width: 100%;
+      min-width: 0;
+      padding: 4px 6px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: .92rem;
+      font-weight: 700;
+    }
+    .grp-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================
+       STICKY SEARCH & FILTER BAR
+       ========================================================= */
+    .bar {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 10;
+      background: color-mix(in srgb, var(--bg) 82%, var(--card));
+      border: 1.5px solid var(--line);
+      border-radius: 22px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      box-shadow: inset 0 1px 0 var(--card-shine), 0 8px 24px -10px rgba(0, 0, 0, .24);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .search-wrap { position: relative; }
+    #q { width: 100%; padding: 11px 42px 11px 16px; border-radius: 28px; }
+    .kb {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: .74rem;
+      color: var(--soft);
+      pointer-events: none;
+      background: var(--line);
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      transition: opacity .2s;
+    }
+    #q:focus + .kb, #q:not(:placeholder-shown) + .kb { opacity: 0; }
+
+    .filter-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 9px;
+    }
+    .filter-row button { padding: 5px 12px; font-size: .82rem; }
+    .cat-pills button.on {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #1a1204;
+      box-shadow: 0 0 12px var(--gold-glow);
+    }
+
+    #chips button[data-k="Tiny 1-3"] { --tc: var(--t1-ac); }
+    #chips button[data-k="Small 4-8"] { --tc: var(--t2-ac); }
+    #chips button[data-k="Medium 9-15"] { --tc: var(--t3-ac); }
+    #chips button[data-k="Large 16+"] { --tc: var(--t4-ac); }
+    #chips button[data-k="Unlimited"] { --tc: var(--t5-ac); }
+    #chips button[data-k] { border-color: var(--tc, var(--line)); }
+    #chips button[data-k].on {
+      background: var(--tc, var(--accent));
+      border-color: var(--tc, var(--accent));
+      color: #0b1930;
+      box-shadow: 0 0 14px color-mix(in srgb, var(--tc, var(--accent)) 60%, transparent);
+    }
+
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+    }
+    .tech-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: .84rem;
+      font-weight: 700;
+      color: var(--soft);
+      cursor: pointer;
+      user-select: none;
+    }
+    .tech-toggle input { width: 16px; height: 16px; accent-color: var(--gold); cursor: pointer; }
+    .controls-right { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; }
+    #count { color: var(--soft); font-size: .84rem; font-weight: 700; }
+    #sort { padding: 6px 12px; font-size: .84rem; cursor: pointer; }
+
+    /* =========================================================
+       COLLAPSIBLE FAQ ACCORDION
+       ========================================================= */
+    .faq-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .faq-item {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      padding: 12px 18px;
+      box-shadow: inset 0 1px 0 var(--card-shine);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color .2s;
+    }
+    .faq-item[open] { border-color: var(--gold); }
+    .faq-item summary {
+      font: 600 1.02rem Fredoka, sans-serif;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: "▾";
+      font-size: 1.1rem;
+      color: var(--gold);
+      transition: transform .2s;
+    }
+    .faq-item[open] summary::after { transform: rotate(180deg); }
+    .faq-item p {
+      margin: 10px 0 2px;
+      padding-top: 10px;
+      border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+      color: var(--soft);
+      font-size: .92rem;
+    }
+    .faq-points {
+      margin: 10px 0 2px;
+      padding: 10px 0 0 20px;
+      border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+      color: var(--soft);
+      font-size: .92rem;
+    }
+    .faq-points li { margin: 4px 0; }
+    .faq-item kbd, .faq-item code {
+      background: var(--line);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* =========================================================
+       EMPTY STATE, TOAST, SNOWDRIFT FOOTER & BACK TO TOP
+       ========================================================= */
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 46px 20px;
+      color: var(--soft);
+      background: var(--card);
+      border: 2px dashed var(--line);
+      border-radius: 24px;
+      backdrop-filter: blur(12px);
+    }
+    .empty .e-icon { font-size: 3.4rem; margin-bottom: 8px; display: inline-block; animation: breathe 3s ease-in-out infinite; }
+    .empty h3 { font: 600 1.45rem Fredoka, sans-serif; color: var(--ink); margin: 0 0 6px; }
+    .empty p { margin: 0 0 16px; }
+
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 80;
+      background: var(--ink);
+      color: var(--bg);
+      font: 700 .88rem Nunito, sans-serif;
+      padding: 9px 18px;
+      border-radius: 24px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .3);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s, transform .25s;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .footer-wrap {
+      position: relative;
+      margin-top: 56px;
+      overflow: hidden;
+    }
+    .snowdrift {
+      display: block;
+      width: 100%;
+      height: 54px;
+      fill: color-mix(in srgb, var(--accent-soft) 26%, var(--bg-deep));
+    }
+    footer {
+      background: color-mix(in srgb, var(--accent-soft) 26%, var(--bg-deep));
+      text-align: center;
+      color: var(--soft);
+      padding: 14px 18px 34px;
+      font-size: .95rem;
+      font-weight: 600;
+    }
+
+    #btt {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 50;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      padding: 0;
+      justify-content: center;
+      background: var(--card);
+      border: 2px solid var(--gold);
+      color: var(--ink);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px);
+      transition: all .28s cubic-bezier(.4, 0, .2, 1);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, .2);
+    }
+    #btt.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    #btt:hover { transform: translateY(-4px); background: var(--gold); color: #1a1204; }
+    #btt svg { width: 22px; height: 22px; }
+
+    /* =========================================================
+       MOBILE PERFORMANCE & REDUCED MOTION
+       ========================================================= */
+    @media (max-width: 760px), (pointer: coarse) {
+      .card, .empty, .note, .faq-item, .bar, .navbar, button, select, input[type="search"], input[type="number"] {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .navbar {
+        border-radius: 22px;
+        justify-content: center;
+        padding: 8px;
+        background: color-mix(in srgb, var(--card) 92%, var(--bg));
+      }
+      .nav-utils {
+        border-left: none;
+        padding-left: 0;
+      }
+      .card, .note, .faq-item { background: color-mix(in srgb, var(--card) 88%, var(--bg)); }
+      .bar { background: color-mix(in srgb, var(--bg) 96%, var(--card)); }
+      .mist, .aurora { filter: none; animation: none; }
+      .pt { box-shadow: none; }
+      .pt:nth-of-type(2n) { display: none; }
+      .moon { box-shadow: 0 0 28px 8px rgba(170, 210, 255, .24); }
+      [data-theme="dark"] body::before { display: none; }
+      .sc .pt, .sc .crystal, .sc .mist, .sc .aurora, .sc h1, .sc .gbulb { animation-play-state: paused; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    /* Keyboard focus for div-based clickable cards and the cat */
+    .card.clickable:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .cat:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 12px; }
+    /* Calmer typing: no re-entrance animation while searching */
+    /* Bigger tap target for the copy-link button */
+    .share-btn { padding: 6px 10px; }
+    /* "/" shortcut hint is pointless on touch devices */
+    @media (pointer: coarse) { .kb { display: none; } }
+    .noscript-msg { max-width: 560px; margin: 90px auto; padding: 18px; text-align: center; border: 2px dashed var(--line); border-radius: 20px; }
+
+    .nav-track a.active { color: var(--ink); background: color-mix(in srgb, var(--gold) 28%, transparent); }
+    .card-open { all: unset; cursor: pointer; color: inherit; }
+    .card-open:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+    [hidden] { display: none !important; }
+    .card.seen { animation: none; }
+    .card-open:hover, .card-open:active { transform: none; box-shadow: none; background: none; border-color: transparent; }
+    .share-btn:hover { border-color: transparent; background: none; color: var(--ink); }
+    .card.hl { animation: hl 1.8s ease-out; }
+    @keyframes hl { 0%, 60% { box-shadow: 0 0 0 4px var(--gold), 0 0 28px var(--gold-glow); } }
+    .auto { cursor: inherit; display: inline-block; margin-left: 4px; font: 600 .72rem Nunito, sans-serif; color: var(--soft); }
+    .card-foot .lab { line-height: 1.4; }
+    .grp-worlds { font-size: .78rem; color: var(--soft); margin-top: 8px; }
+    .meta-line { font-size: .8rem; opacity: .85; margin-top: 6px !important; }
+    .calm .deco, .calm .garland-wrap, .calm .pt { display: none; }
+    .calm h1 { animation: none; }
+    .grp-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    @media (min-width: 761px) {
+      html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 84px); }
+      .navbar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 30; }
+      .bar { top: calc(env(safe-area-inset-top, 0px) + 66px); }
+    }
+    @media (max-width: 760px) {
+      .navbar { justify-content: space-between; gap: 6px; padding: 6px 8px; }
+      .nav-track { order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+      .nav-track a { white-space: nowrap; }
+      .nav-utils { margin-left: auto; }
+      .garland-wrap { opacity: .45; }
+    }
+
+    .live-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #22c55e; animation: livePulse 1.8s ease-out infinite; }
+    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, .65); } 70%, 100% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); } }
+    .sec-badge.live { display: inline-flex; align-items: center; }
+    .count-line { margin: 12px 4px 0; line-height: 1.45; }
+
+    /* =========================================================
+       NAVBAR UPGRADES
+       ========================================================= */
+    .nav-brand { box-shadow: 0 0 14px -2px var(--gold-glow); }
+    .sf-ico { display: inline-block; transition: transform .6s ease; }
+    .nav-brand:hover .sf-ico { transform: rotate(360deg) scale(1.15); }
+    .nav-track a { position: relative; display: inline-flex; align-items: center; gap: 5px; }
+    .nav-track a.hot:not(.active) {
+      color: var(--ink);
+      background: color-mix(in srgb, var(--gold) 14%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 60%, transparent);
+    }
+    .nav-track a.active { background: var(--gold); color: #1a1204; box-shadow: 0 0 12px var(--gold-glow); }
+    .nav-track a.active::after {
+      content: ""; position: absolute; left: 30%; right: 30%; bottom: 2px;
+      height: 2px; border-radius: 2px; background: #1a1204; opacity: .55;
+    }
+    .menu-wrap { position: relative; }
+    .set-menu {
+      position: absolute; right: 0; top: calc(100% + 10px); z-index: 40;
+      min-width: 220px; padding: 6px; display: grid; gap: 2px;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--bg) 90%, var(--card));
+      border: 1.5px solid color-mix(in srgb, var(--line) 80%, var(--gold));
+      box-shadow: 0 14px 34px -10px rgba(0, 0, 0, .45);
+    }
+    .menu-item {
+      width: 100%; justify-content: flex-start; gap: 10px;
+      border: 0; border-radius: 12px; background: transparent;
+      box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+      padding: 9px 12px; font: 700 .86rem Nunito, sans-serif;
+    }
+    .menu-item:hover { background: color-mix(in srgb, var(--gold) 18%, transparent); transform: none; box-shadow: none; }
+    .mi-ico { width: 1.4em; text-align: center; }
+    #q { padding-right: 50px; }
+    #q::-webkit-search-cancel-button, #q::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+    .q-clear {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      width: 28px; height: 28px; padding: 0; justify-content: center;
+      border-radius: 50%; font-size: .78rem; line-height: 1;
+      border: 1.5px solid color-mix(in srgb, var(--gold) 55%, var(--line));
+      background: color-mix(in srgb, var(--gold) 16%, var(--card));
+      color: var(--ink); backdrop-filter: none; -webkit-backdrop-filter: none;
+    }
+    .q-clear:hover { transform: translateY(-50%) scale(1.1); background: var(--gold); border-color: var(--gold); color: #1a1204; }
+    .q-clear:active { transform: translateY(-50%) scale(.92); }
+    #clear-filters {
+      border-color: color-mix(in srgb, var(--gold) 60%, var(--line));
+      background: color-mix(in srgb, var(--gold) 14%, var(--card));
+      padding: 5px 14px; font-size: .82rem;
+    }
+    /* ---- Updates section ---- */
+    .upd-pill.up, .upd-card.up { --uc: #2e9e63; }
+    .upd-pill.down, .upd-card.down { --uc: var(--candy); }
+    .upd-pill.new, .upd-card.new { --uc: var(--gold); }
+    .upd-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+    .upd-pill {
+      font: 700 .82rem Nunito, sans-serif; padding: 4px 12px; border-radius: 14px;
+      border: 1.5px solid var(--uc); background: color-mix(in srgb, var(--uc) 14%, var(--card)); color: var(--ink);
+    }
+    .upd-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 26px 16px; padding-top: 14px; align-items: start;
+    }
+    .upd-card { --ac: var(--uc); --pip: var(--uc); }
+    .upd-card h3 { margin-bottom: 6px; }
+    .upd-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px;
+      padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    }
+    .u-name { display: block; font: 600 .95rem Fredoka, sans-serif; }
+    .u-note { display: block; font-size: .74rem; color: var(--soft); line-height: 1.3; }
+    .u-vals { font: 600 1.05rem Fredoka, sans-serif; white-space: nowrap; }
+    .u-vals s { color: var(--soft); font-size: .92rem; opacity: .85; }
+    .u-vals i { font-style: normal; margin: 0 5px; color: var(--soft); }
+    .u-vals b { color: var(--ink); }
+    .u-tag {
+      font: 700 .72rem Nunito, sans-serif; padding: 2px 9px; border-radius: 12px; white-space: nowrap;
+      border: 1.5px solid var(--uc); background: color-mix(in srgb, var(--uc) 16%, transparent); color: var(--ink);
+    }
+    @media (min-width: 761px) {
+      .navbar { max-width: 1000px; }
+      .nav-track a { padding: 6px 10px; }
+    }
+    @media (max-width: 760px) {
+      .nav-track a { min-width: 0; }
+      .upd-grid { grid-template-columns: 1fr; }
+    }
+    .outfit-row { margin: 10px 0 2px; text-align: center; }
+    .outfit-row .util-btn { font-size: .88rem; padding: 7px 14px; }
+    @media (min-width: 761px) {
+      .navbar { transition: padding .25s; }
+      .navbar.compact { padding: 3px 8px; }
+      .navbar.compact .brand-txt, .navbar.compact .u-lab { display: none; }
+      .navbar.compact .util-btn { width: 34px; height: 34px; padding: 0; justify-content: center; }
+      .navbar.compact .nav-track a { padding: 5px 10px; }
+    }
+    @media (max-width: 760px) {
+      body { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); }
+      .navbar {
+        position: fixed; left: 8px; right: 8px; top: auto;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+        margin: 0; max-width: none; z-index: 60;
+        flex-wrap: nowrap; justify-content: space-between; gap: 4px;
+        padding: 5px 6px; border-radius: 22px;
+      }
+      .nav-brand { display: none; }
+      .nav-track {
+        order: 0; flex: 1; width: auto; overflow: visible; flex-wrap: nowrap;
+        justify-content: space-between; gap: 0; padding: 0; background: transparent; border: 0;
+      }
+      .nav-track a {
+        flex: 1; flex-direction: column; justify-content: center; gap: 1px;
+        padding: 5px 2px; font-size: .64rem; border-radius: 14px; white-space: nowrap;
+      }
+      .nav-track a .n-ico { font-size: 1.05rem; line-height: 1; }
+      .nav-utils { margin-left: 0; gap: 4px; padding-left: 6px; border-left: 1px solid color-mix(in srgb, var(--line) 75%, transparent); }
+      .navbar .util-btn { width: 36px; height: 36px; padding: 0; justify-content: center; }
+      .navbar .u-lab { display: none; }
+      .set-menu { top: auto; bottom: calc(100% + 10px); }
+      #btt { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); right: 14px; }
+      #toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 90px); }
+    }
+  </style>
+</head>
+<body>
+  <noscript><p class="noscript-msg">❄️ This page needs JavaScript to show the limits. Please enable it and reload.</p></noscript>
+  <!-- Dynamic Gradient Blobs -->
+  <div class="bg-blobs" aria-hidden="true"><div class="b1"></div><div class="b2"></div></div>
+
+  <!-- Snowflake Symbol -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="sf" viewBox="0 0 24 24">
+      <g stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none">
+        <g id="sfa"><path d="M12 2V22M9.3 4.8L12 7.5L14.7 4.8M9.3 19.2L12 16.5L14.7 19.2"/></g>
+        <use href="#sfa" transform="rotate(60 12 12)"/>
+        <use href="#sfa" transform="rotate(120 12 12)"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <!-- Ambient Winter & Icicles Layer -->
+  <div class="deco" aria-hidden="true">
+    <div class="aurora"></div>
+    <div class="moon"></div>
+    <div class="mist"></div>
+    <svg class="icicles" viewBox="0 0 1200 46" preserveAspectRatio="none">
+      <path d="M0 0 L25 20 L50 0 L75 15 L100 0 L120 40 L140 0 L160 30 L180 0 L210 14 L240 0 L270 24 L300 0 L320 16 L340 0 L365 34 L390 0 L410 25 L430 0 L450 42 L470 0 L495 15 L520 0 L550 18 L580 0 L600 44 L620 0 L640 42 L660 0 L690 33 L720 0 L740 24 L760 0 L780 41 L800 0 L820 27 L840 0 L865 20 L890 0 L920 18 L950 0 L980 28 L1010 0 L1040 22 L1070 0 L1090 43 L1110 0 L1140 22 L1170 0 L1195 17 L1200 0Z"/>
+    </svg>
+    <svg class="crystal c1" viewBox="0 0 24 24"><use href="#sf"/></svg>
+    <svg class="crystal c2" viewBox="0 0 24 24"><use href="#sf"/></svg>
+    <svg class="crystal c3" viewBox="0 0 24 24"><use href="#sf"/></svg>
+  </div>
+
+  <!-- Curved SVG Christmas Fairy-Lights Garland -->
+  <div class="garland-wrap" aria-hidden="true">
+    <svg class="garland-svg" viewBox="0 0 1200 54" preserveAspectRatio="none">
+      <path class="garland-wire" d="M0,6 Q150,42 300,10 T600,10 T900,10 T1200,6"/>
+      <circle class="gbulb gold" cx="75" cy="22" r="4.5"/>
+      <circle class="gbulb ice"  cx="150" cy="26" r="4.5"/>
+      <circle class="gbulb red"  cx="225" cy="21" r="4.5"/>
+      <circle class="gbulb gold" cx="300" cy="12" r="4.5"/>
+      <circle class="gbulb ice"  cx="375" cy="22" r="4.5"/>
+      <circle class="gbulb gold" cx="450" cy="26" r="4.5"/>
+      <circle class="gbulb red"  cx="525" cy="21" r="4.5"/>
+      <circle class="gbulb ice"  cx="600" cy="12" r="4.5"/>
+      <circle class="gbulb gold" cx="675" cy="22" r="4.5"/>
+      <circle class="gbulb red"  cx="750" cy="26" r="4.5"/>
+      <circle class="gbulb ice"  cx="825" cy="21" r="4.5"/>
+      <circle class="gbulb gold" cx="900" cy="12" r="4.5"/>
+      <circle class="gbulb red"  cx="975" cy="22" r="4.5"/>
+      <circle class="gbulb ice"  cx="1050" cy="26" r="4.5"/>
+      <circle class="gbulb gold" cx="1125" cy="20" r="4.5"/>
+    </svg>
+  </div>
+
+  <div class="wrap" id="top">
+    <!-- Floating Frosted-Glass Top Navbar -->
+    <nav class="navbar" id="navbar" aria-label="Page navigation and controls">
+      <a class="nav-brand" href="#top"><span class="sf-ico" aria-hidden="true">❄️</span><span class="brand-txt">Mokoko</span></a>
+      <div class="nav-track">
+        <a href="#blocks-sec"><span class="n-ico" aria-hidden="true">🧱</span><span class="n-lab">Blocks</span></a>
+        <a href="#groups-sec"><span class="n-ico" aria-hidden="true">🐾</span><span class="n-lab">Groups</span></a>
+        <a href="#checker-sec" class="hot"><span class="n-ico" aria-hidden="true">🧮</span><span class="n-lab">Checker</span></a>
+        <a href="#entities-sec"><span class="n-ico" aria-hidden="true">📋</span><span class="n-lab">Entities</span></a>
+        <a href="#updates-sec"><span class="n-ico" aria-hidden="true">🆕</span><span class="n-lab">Updates</span></a>
+        <a href="#faq-sec"><span class="n-ico" aria-hidden="true">❓</span><span class="n-lab">FAQ</span></a>
+      </div>
+      <div class="nav-utils">
+        <button id="srch" class="util-btn" type="button" title="Search mobs (press /)" aria-label="Search mobs"><span aria-hidden="true">🔍</span><span class="u-lab">Search</span></button>
+        <div class="menu-wrap">
+          <button id="set" class="util-btn" type="button" title="Settings" aria-label="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="set-menu"><span aria-hidden="true">⚙️</span><span class="u-lab">Settings</span></button>
+          <div id="set-menu" class="set-menu" hidden>
+            <button id="tg" class="menu-item" type="button"><span class="mi-ico" aria-hidden="true">☀️</span><span class="mi-lab">Switch to light mode</span></button>
+            <button id="calm" class="menu-item" type="button"><span class="mi-ico" aria-hidden="true">🍃</span><span class="mi-lab">Calm mode: off</span></button>
+            <button id="sn" class="menu-item" type="button"><span class="mi-ico" aria-hidden="true">🔊</span><span class="mi-lab">Sound: on</span></button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Header & Interactive Sleepy Cat -->
+    <header>
+      <div class="catwrap" id="cw">
+        <svg class="cat" id="cat" data-cs="beanie" viewBox="0 0 300 150" role="button" tabindex="0" aria-label="Mokoko chunk-keeper cat. Press to wake it up">
+          <g id="c-body">
+            <!-- snowy dirt block (a chunk of Mokoko) -->
+            <rect x="26" y="112" width="248" height="30" rx="4" fill="#8a6a46"/>
+            <rect x="26" y="104" width="248" height="14" rx="4" fill="#f4f9ff"/>
+            <path d="M30 118h240" stroke="#cfe3f5" stroke-width="3"/>
+            <g fill="#6f4f32"><rect x="50" y="127" width="10" height="8"/><rect x="118" y="131" width="10" height="7"/><rect x="190" y="126" width="10" height="8"/><rect x="244" y="131" width="10" height="7"/></g>
+            <ellipse cx="150" cy="92" rx="95" ry="38" fill="#2b2036"/>
+          </g>
+          <g id="c-tail" class="tail">
+            <path d="M30 100 Q5 70 38 62" stroke="#2b2036" stroke-width="14" fill="none" stroke-linecap="round"/>
+          </g>
+          <g id="c-head">
+            <circle cx="190" cy="78" r="38" fill="#2b2036"/>
+            <path d="M160 52 L164 22 L186 44Z M200 44 L222 22 L226 54Z" fill="#2b2036"/>
+            <path d="M166 44 L167 31 L178 42Z M208 42 L219 31 L220 46Z" fill="#b05a8a"/>
+            <!-- Outfits -->
+            <g class="cs cs-b">
+              <path d="M156 62C156 14 226 14 226 62Z" fill="#4f86c6"/>
+              <path d="M170 58C168 38 174 28 180 24M192 58V22M214 58C216 38 210 28 204 24" stroke="#3b6aa5" stroke-width="2" fill="none"/>
+              <rect x="152" y="54" width="78" height="13" rx="6.5" fill="#e8f2fb"/>
+              <circle cx="191" cy="19" r="8" fill="#fff" stroke="#cfe3f5" stroke-width="2"/>
+            </g>
+            <g class="cs cs-s">
+              <path d="M154 104Q190 124 228 104L230 117Q192 138 152 117Z" fill="#3aa7b5"/>
+              <path d="M170 112L172 125M190 116L191 129M210 112L209 125" stroke="#fff" stroke-width="3" opacity=".8"/>
+              <path d="M204 120L220 116L226 142L208 146Z" fill="#3aa7b5"/>
+              <path d="M207 131L224 127" stroke="#fff" stroke-width="3" opacity=".8"/>
+            </g>
+            <g class="cs cs-e">
+              <path d="M153 76Q150 28 191 28Q232 28 229 76" stroke="#8fa3b8" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <circle cx="152" cy="78" r="14" fill="#5aa9e6"/><circle cx="152" cy="78" r="8" fill="#d7ecfc"/>
+              <circle cx="230" cy="78" r="14" fill="#5aa9e6"/><circle cx="230" cy="78" r="8" fill="#d7ecfc"/>
+            </g>
+            <g class="cs cs-c">
+              <path d="M158 52L164 24L177 42L190 18L203 42L216 24L222 52Z" fill="#ffe094" stroke="#d9a536" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="190" cy="40" r="3.5" fill="#fff"/><circle cx="170" cy="45" r="2" fill="#fff"/><circle cx="210" cy="45" r="2" fill="#fff"/>
+            </g>
+            <g class="cs cs-h">
+              <circle cx="190" cy="78" r="44" fill="none" stroke="#4f86c6" stroke-width="10"/>
+              <circle cx="190" cy="78" r="36" fill="none" stroke="#f4f9ff" stroke-width="7" stroke-dasharray="9 5" stroke-linecap="round"/>
+            </g>
+            <!-- Eyes -->
+            <g class="eC">
+              <path d="M172 76 q7 6 14 0 M198 76 q7 6 14 0" stroke="#8fe3ff" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </g>
+            <g class="eO">
+              <g id="eyeL"><circle cx="179" cy="76" r="5" fill="#8fe3ff" class="pupil"/><circle cx="181" cy="74" r="1.8" fill="#fff"/></g>
+              <g id="eyeR"><circle cx="205" cy="76" r="5" fill="#8fe3ff" class="pupil"/><circle cx="207" cy="74" r="1.8" fill="#fff"/></g>
+            </g>
+            <path d="M189 87 h6 l-3 4z" fill="#e58a8a"/>
+            <path d="M192 91 q-4 6 -9 3 M192 91 q4 6 9 3" stroke="#cdb8e8" stroke-width="2" fill="none"/>
+            <circle cx="170" cy="88" r="6" fill="#ff8fb3" opacity=".3"/>
+            <circle cx="214" cy="88" r="6" fill="#ff8fb3" opacity=".3"/>
+            <path d="M90 88 q8 -10 16 0 M115 84 q8 -10 16 0" stroke="#4f3a6e" stroke-width="5" fill="none" stroke-linecap="round"/>
+          </g>
+          <text class="z" x="232" y="40" fill="#8a7391">z</text>
+          <text class="z z2" x="248" y="24" fill="#8a7391">Z</text>
+          <g class="bub">
+            <rect x="4" y="4" width="150" height="30" rx="15" fill="#eef7ffee" stroke="#5aa9e6" stroke-width="2"/>
+            <text x="79" y="24" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" fill="#1d3550">Meow!</text>
+          </g>
+        </svg>
+      </div>
+      <div class="outfit-row">
+        <button id="cst" class="util-btn" type="button" title="Change the cat's outfit" aria-label="Change the cat's outfit">🐱 Change outfit</button>
+      </div>
+      <h1>Mokoko Server Limits</h1>
+      <p>Keeping the server smooth, cozy, and calm as a snowy morning ❄️ Here is how many blocks and mobs fit in each area.</p>
+          </header>
+
+    <!-- Top Info Strip (3 Dashed-Border Glass Cards) -->
+    <div class="notes">
+      <div class="note">
+        <b>🧱 Blocks count per chunk</b>
+        <p>Each 16×16 chunk has its own block limit (pistons moving blocks across chunks are checked too).</p>
+      </div>
+      <div class="note">
+        <b>🐾 Mobs share a 3×3 chunk area</b>
+        <p>Entity caps cover 9 chunks (48×48 blocks) around you combined.</p>
+      </div>
+      <div class="note bat-note">
+        <b>🦇 Bats are disabled (Limit: 0)</b>
+        <p>Bats cannot spawn on Mokoko to reduce cave lag. (Still searchable below and selectable in the Checker.)</p>
+      </div>
+    </div>
+
+    <!-- Section 1: Block Placement Limits -->
+    <div class="sec-head" id="blocks-sec">
+      <h2>🧱 Block Placement Limits</h2>
+      <span class="sec-badge">Per Chunk</span>
+      <span class="sec-line" aria-hidden="true"></span>
+    </div>
+    <p class="sub">The most of each block you can place in one chunk. Click any card to load it into the Limit Checker.</p>
+    <div class="grid" id="blocks"></div>
+
+    <!-- Section 2: Mob Group Limits -->
+    <div class="sec-head" id="groups-sec">
+      <h2>🐾 Mob Group Limits</h2>
+      <span class="sec-badge">Per 3×3 Area</span>
+      <span class="sec-line" aria-hidden="true"></span>
+    </div>
+    <p class="sub">Combined caps across several mob types. Click any mob tag to jump to it below, or open the Group Calculator.</p>
+    <div class="grid" id="groups"></div>
+
+    <!-- Section 3: Limit Checker -->
+    <div class="sec-head" id="checker-sec">
+      <h2>🧮 Limit Checker</h2>
+      <span class="sec-badge live"><i class="live-dot" aria-hidden="true"></i>Live Tool</span>
+      <span class="sec-line" aria-hidden="true"></span>
+    </div>
+    <p class="sub">Check a single block or entity, or calculate your combined Animals / Monsters farm total.</p>
+    <div class="card featured chk" id="checker">
+      <div class="chk-tabs" role="tablist">
+        <button id="tab-single" type="button" class="on" role="tab" aria-selected="true">🔍 Single Item</button>
+        <button id="tab-group" type="button" role="tab" aria-selected="false">🧮 Group Calculator</button>
+      </div>
+
+      <!-- Single Item Panel -->
+      <div id="panel-single" role="tabpanel" aria-labelledby="tab-single">
+        <div class="row2">
+          <input id="cs-filter" class="chk-search" type="search" placeholder="🔍 Quick filter list…" aria-label="Filter items in checker">
+          <select id="cs" aria-label="Item"></select>
+          <div class="single-stepper">
+            <button type="button" class="step-btn" id="cn-dec" aria-label="Decrease count">−</button>
+            <input id="cn" type="number" min="0" value="0" aria-label="How many you have">
+            <button type="button" class="step-btn" id="cn-inc" aria-label="Increase count">+</button>
+          </div>
+        </div>
+        <div class="track"><div id="cb" class="fill"></div></div>
+        <div class="grp-actions"><div id="cr" aria-live="polite"></div><button id="chk-reset" type="button">🔄 Reset</button></div>
+      </div>
+
+      <!-- Group Calculator Panel -->
+      <div id="panel-group" role="tabpanel" aria-labelledby="tab-group" hidden>
+        <div class="grp-switch">
+        </div>
+        <div class="grp-inputs" id="grp-inputs"></div>
+        <div class="track"><div id="gcb" class="fill"></div></div>
+        <div class="grp-actions">
+          <div id="gcr" aria-live="polite"></div>
+          <div class="grp-btns"><button id="grp-copy" type="button">📋 Copy summary</button><button id="grp-reset" type="button">🔄 Reset counts</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Individual Entity Limits -->
+    <div class="sec-head" id="entities-sec">
+      <h2>📋 Individual Entity Limits</h2>
+      <span class="sec-badge">Per 3×3 Area</span>
+      <span class="sec-line" aria-hidden="true"></span>
+    </div>
+    <p class="sub">Max per 3×3 chunk area. Click a card to load it into the Limit Checker.</p>
+
+    <div class="ent-wrap">
+    <div class="bar">
+      <div class="search-wrap">
+        <input id="q" type="search" placeholder="🔍 Search a mob, boat wood, or entity…" aria-label="Search entities">
+        <div class="kb">/</div>
+        <button type="button" id="q-clear" class="q-clear" aria-label="Clear search" title="Clear search" hidden>✕</button>
+      </div>
+      <div class="filter-row cat-pills" id="cats" aria-label="Filter by category"></div>
+      <div class="filter-row" id="chips" aria-label="Filter by limit tier"></div>
+      <div class="controls-row">
+        <label class="tech-toggle">
+          <input type="checkbox" id="tech">
+          <span>⚙️ Show technical entities (<span id="tech-count">12</span>)</span>
+        </label>
+        <button type="button" id="clear-filters" hidden>✕ Clear filters</button>
+        <div class="controls-right">
+          <select id="sort" aria-label="Sort entities">
+            <option value="n">A-Z</option>
+            <option value="lo">Lowest limit</option>
+            <option value="hi">Highest limit</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="count" class="count-line" aria-live="polite"></div>
+    <div class="grid sm" id="grid"></div>
+    </div>
+
+    <!-- Section: Updates (what changed) -->
+    <div class="sec-head" id="updates-sec">
+      <h2>🆕 Updates</h2>
+      <span class="sec-badge">What changed</span>
+      <span class="sec-line" aria-hidden="true"></span>
+    </div>
+    <p class="sub">Limits that were raised, lowered or newly added compared to the previous version.</p>
+    <div class="upd-summary" id="upd-sum"></div>
+    <div class="upd-grid" id="upd-list"></div>
+
+    <!-- Section 5: How Limits Work FAQ -->
+    <div class="sec-head" id="faq-sec">
+      <h2>❓ How Limits Work</h2>
+      <span class="sec-badge">Quick Guide</span>
+      <span class="sec-line" aria-hidden="true"></span>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>🗺️ How big is a chunk and a 3×3 chunk area?</summary>
+        <p>1 chunk = <b>16×16 blocks</b> (press <kbd>F3</kbd> + <kbd>G</kbd> on Java Edition to see chunk borders). A 3×3 chunk area is <b>9 chunks (48×48 blocks)</b> around the mob or farm, and all the mobs inside it are counted together.</p>
+      </details>
+      <details class="faq-item">
+        <summary>🧱 What are the block limits?</summary>
+        <p>In each chunk (16×16 blocks) you can have up to <b>{hopper} hoppers</b>, <b>{piston} pistons</b>, <b>{piston} sticky pistons</b> and <b>{observer} observers</b>. If you try to place more, the block simply will not place. Pistons pushing blocks into the next chunk count too.</p>
+      </details>
+      <details class="faq-item">
+        <summary>⚖️ Is there more than one limit for animals and monsters?</summary>
+        <p>Yes, <b>two limits apply at once</b>: the cap for each mob and the combined cap for its group. Animals allow {animals} in total, so even though Pigs can reach {pig} and Cows {cow}, a farm with {pig} pigs and {cow} cows already uses {pigcow} of {animals}. Only {left} more animals of any kind would fit. Whichever limit you hit first stops new spawns.</p>
+      </details>
+      <details class="faq-item">
+        <summary>⚙️ What happens when a limit is reached?</summary>
+        <p>Limits are checked every time something spawns: naturally, by breeding, from spawners and eggs, by building golems or withers, and more. Past the cap, new ones simply do not spawn. The <b>Animals</b> group never deletes existing animals; they just stop breeding.</p>
+      </details>
+      <details class="faq-item">
+        <summary>🛡️ Which pets and items are protected from cleanup?</summary>
+        <p>Protected (ignored by cleanup): <b>Tamed animals</b>, <b>Custom-named animals</b>, <b>Baby animals</b>, <b>Saddled animals</b>, <b>Armor stands holding items</b>, <b>Item frames holding items</b>, and <b>Mobs holding picked-up items</b>.</p>
+      </details>
+      <details class="faq-item">
+        <summary>🐺 Special rules (wolves, boats and bats)</summary>
+        <p><b>Wolf Control</b> lets up to <b>{wolf} tamed wolves</b> follow a player at once; extra wolves automatically sit down. <b>Acacia Boats</b> are limited to 2 in the Overworld but unlimited in the Nether, End and Spawn; every other boat is 2 everywhere. <b>Bats</b> are set to <b>0</b>, so they are disabled.</p>
+      </details>
+      <details class="faq-item">
+        <summary>🔧 What are “technical entities”?</summary>
+        <p>They are internal things players rarely place on purpose, like markers, lightning bolts, falling blocks and command-block minecarts ({techN} in total). They have no limit, so they are hidden by default. Tick <b>Show technical entities</b> to see them.</p>
+      </details>
+      <details class="faq-item">
+        <summary>🆘 I am over a limit. What should I do?</summary>
+        <ul class="faq-points">
+          <li>Open the <b>Limit Checker</b>, pick the mob and type how many you have to see how many to remove.</li>
+          <li>Remove the extras, or spread your farms out so they do not share one 3×3 area.</li>
+          <li>Tamed, named, baby and saddled mobs are never removed by the server.</li>
+          <li>Some common farm mobs, such as Zombie, Skeleton, Creeper, Cow, Sheep and Chicken, are cleaned up automatically. The server removes the extras within about a minute.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+
+  <!-- Frosty Snowdrift & Cozy Christmas Footer -->
+  <div class="footer-wrap">
+    <svg class="snowdrift" viewBox="0 0 1200 54" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 32 Q180 4 360 28 T720 24 T1080 30 Q1140 34 1200 22 L1200 54 L0 54 Z"/>
+    </svg>
+    <footer id="foot">🎁 Happy building, Mokoko! Keep it cozy, keep it smooth ❄️</footer>
+  </div>
+
+  <!-- Toast & Back to Top -->
+  <div id="toast" role="status" aria-live="polite"></div>
+  <button id="btt" type="button" title="Back to top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    /* =========================================================
+       DATA DEFINITIONS & EMOJI MAP (SYNCED TO YAML — 153 TOTAL)
+       ========================================================= */
+    const BLOCKS = [
+      { n: "Hopper", e: "⚙️", m: 24 },
+      { n: "Observer", e: "👁️", m: 32 },
+      { n: "Piston", e: "🔩", m: 24 },
+      { n: "Sticky Piston", e: "🟢", m: 24 }
+    ];
+
+    const GROUPS = [
+      {
+        n: "Animals",
+        e: "🐾",
+        m: 35,
+        note: "Stops spawning/breeding at cap — won't delete existing",
+        mobs: ["Pig", "Cow", "Horse", "Sheep", "Chicken", "Wolf", "Rabbit"],
+        worlds: ["world", "world_nether", "world_the_end", "spawn", "resource_world"]
+      },
+      {
+        n: "Monsters",
+        e: "👾",
+        m: 15,
+        note: "Excess removed during 60s auto-clean",
+        mobs: ["Zombie", "Skeleton", "Slime", "Creeper", "Enderman"],
+        worlds: ["world", "world_nether", "world_the_end", "spawn"]
+      }
+    ];
+
+    const CFG = { interval: 60, maxRemoved: 10, wolf: 3 };
+    const AUTOCLEAN = new Set(["Blaze","Cave Spider","Chicken","Cow","Creeper","Drowned","Enderman","Husk","Magma Cube","Sheep","Skeleton","Slime","Spider","Stray","Witch","Zombie","Zombified Piglin"]);
+    const WOODS = ["Acacia", "Birch", "Cherry", "Dark Oak", "Jungle", "Mangrove", "Oak", "Pale Oak", "Poplar", "Spruce"];
+
+    const VEHICLES = new Set([
+      "Boat (any wood)", "Chest Boat (any wood)", "Chest Minecart", "Hopper Minecart",
+      "Bamboo Chest Raft", "Bamboo Raft", "Furnace Minecart", "Minecart", "Tnt Minecart",
+      "Command Block Minecart", "Spawner Minecart"
+    ]);
+    const DECOR = new Set([
+      "Armor Stand", "Glow Item Frame", "Mannequin", "Item Frame", "Cushion", "End Crystal", "Painting"
+    ]);
+    const MISC = new Set([
+      "Arrow", "Ender Pearl", "Fireball", "Small Fireball", "Egg", "Experience Bottle",
+      "Experience Orb", "Eye Of Ender", "Firework Rocket", "Fishing Bobber", "Item",
+      "Lingering Potion", "Snowball", "Spectral Arrow", "Splash Potion", "Tnt", "Trident",
+      "Wind Charge", "Breeze Wind Charge", "Dragon Fireball", "Falling Block",
+      "Lightning Bolt", "Marker", "Ominous Item Spawner", "Player", "Shulker Bullet", "Wither Skull"
+    ]);
+    const TECHNICAL = new Set([
+      "Breeze Wind Charge", "Command Block Minecart", "Cushion", "Dragon Fireball", "Falling Block",
+      "Lightning Bolt", "Marker", "Ominous Item Spawner", "Player", "Shulker Bullet",
+      "Spawner Minecart", "Wither Skull"
+    ]);
+
+    const EMOJI = {
+      "Bat":"🦇","Giant":"🗿","Boat (any wood)":"⛵","Chest Boat (any wood)":"📦","Fox":"🦊","Ghast":"👻",
+      "Glow Squid":"🦑","Nautilus":"🐚","Polar Bear":"🐻‍❄️","Ravager":"🦏","Squid":"🦑","Zombie Horse":"🐴",
+      "Creaking":"🪵","Happy Ghast":"☁️","Iron Golem":"🤖","Llama":"🦙","Tadpole":"🫧","Warden":"👁️","Wither":"💀",
+      "Elder Guardian":"🐡","Goat":"🐐","Armor Stand":"🛡️","Camel":"🐪","Dolphin":"🐬","Donkey":"🫏",
+      "Ender Dragon":"🐉","Endermite":"🟣","Frog":"🐸","Panda":"🐼","Parched":"🏜️","Pufferfish":"🐡",
+      "Stray":"❄️","Strider":"🔥","Tropical Fish":"🐠","Zombie Nautilus":"🐚","Sulfur Cube":"🟨",
+      "Drowned":"🌊","Hoglin":"🐗","Husk":"🏜️","Illusioner":"🪄","Wither Skeleton":"☠️","Copper Golem":"🟠",
+      "Evoker":"🧙","Guardian":"🐟","Rabbit":"🐇","Vindicator":"🪓","Armadillo":"🦔","Arrow":"🏹",
+      "Axolotl":"🦎","Ender Pearl":"🔮","Fireball":"🔥","Parrot":"🦜","Skeleton Horse":"🦴","Wolf":"🐺",
+      "Allay":"🧚","Bee":"🐝","Blaze":"🔥","Bogged":"🌿","Breeze":"🌪️","Camel Husk":"🐪","Cave Spider":"🕷️",
+      "Chest Minecart":"🛒","Glow Item Frame":"✨","Horse":"🐎","Magma Cube":"🌋","Mooshroom":"🍄",
+      "Ocelot":"🐆","Phantom":"🦇","Piglin":"🐽","Piglin Brute":"🪓","Pillager":"🏹","Salmon":"🐟",
+      "Shulker":"🟪","Skeleton":"💀","Slime":"🟢","Sniffer":"🦕","Spider":"🕷️","Turtle":"🐢","Vex":"👻",
+      "Witch":"🧙‍♀️","Zoglin":"🐗","Zombie Villager":"🧟","Zombie":"🧟","Chicken":"🐔","Cod":"🐟",
+      "Cow":"🐄","Creeper":"💣","Enderman":"👾","Mule":"🐴","Zombified Piglin":"🐷","Hopper Minecart":"📥",
+      "Villager":"🧑‍🌾","Pig":"🐷","Sheep":"🐑","Snow Golem":"☃️","Cat":"🐱","Silverfish":"🐛",
+      "Small Fireball":"☄️","Mannequin":"🧍","Item Frame":"🖼️","Bamboo Chest Raft":"🎍","Bamboo Raft":"🎋",
+      "Egg":"🥚","End Crystal":"💎","Experience Bottle":"🧪","Experience Orb":"🟢","Eye Of Ender":"👁️",
+      "Firework Rocket":"🎆","Fishing Bobber":"🎣","Furnace Minecart":"🚂","Item":"🎁","Lingering Potion":"⚗️",
+      "Minecart":"🚃","Painting":"🎨","Snowball":"❄️","Spectral Arrow":"✨","Splash Potion":"🧪","Tnt":"🧨",
+      "Tnt Minecart":"💥","Trader Llama":"🦙","Trident":"🔱","Wandering Trader":"🧳","Wind Charge":"💨",
+      "Breeze Wind Charge":"🌪️","Command Block Minecart":"💻","Cushion":"🛋️","Dragon Fireball":"🟣",
+      "Falling Block":"🧱","Lightning Bolt":"⚡","Marker":"📍","Ominous Item Spawner":"🗝️","Player":"🧑",
+      "Shulker Bullet":"⚪","Spawner Minecart":"⚙️","Wither Skull":"💀"
+    };
+
+    const RAW_LIMITS = {
+      0: "Bat",
+      1: "Giant",
+      2: "Fox,Ghast,Glow Squid,Nautilus,Polar Bear,Ravager,Squid,Zombie Horse",
+      3: "Creaking,Happy Ghast,Iron Golem,Llama,Tadpole,Warden,Wither",
+      4: "Elder Guardian,Goat",
+      5: "Armor Stand,Camel,Dolphin,Donkey,Ender Dragon,Endermite,Frog,Panda,Parched,Pufferfish,Stray,Strider,Tropical Fish,Zombie Nautilus",
+      6: "Sulfur Cube",
+      7: "Drowned,Hoglin,Husk,Illusioner,Wither Skeleton",
+      8: "Copper Golem,Evoker,Guardian,Rabbit,Vindicator",
+      10: "Armadillo,Arrow,Axolotl,Ender Pearl,Fireball,Parrot,Skeleton Horse,Wolf",
+      12: "Allay,Bee,Blaze,Bogged,Breeze,Camel Husk,Cave Spider,Chest Minecart,Glow Item Frame,Horse,Magma Cube,Mooshroom,Ocelot,Phantom,Piglin,Piglin Brute,Pillager,Salmon,Shulker,Skeleton,Slime,Sniffer,Spider,Turtle,Vex,Witch,Zoglin,Zombie Villager",
+      14: "Zombie",
+      15: "Chicken,Cod,Cow,Creeper,Enderman,Mule,Zombified Piglin",
+      16: "Hopper Minecart,Villager",
+      17: "Pig,Sheep",
+      18: "Snow Golem",
+      20: "Cat,Silverfish,Small Fireball",
+      30: "Mannequin",
+      40: "Item Frame",
+      999: "Bamboo Chest Raft,Bamboo Raft,Breeze Wind Charge,Command Block Minecart,Cushion,Dragon Fireball,Egg,End Crystal,Experience Bottle,Experience Orb,Eye Of Ender,Falling Block,Firework Rocket,Fishing Bobber,Furnace Minecart,Item,Lightning Bolt,Lingering Potion,Marker,Minecart,Ominous Item Spawner,Painting,Player,Shulker Bullet,Snowball,Spawner Minecart,Spectral Arrow,Splash Potion,Tnt,Tnt Minecart,Trader Llama,Trident,Wandering Trader,Wind Charge,Wither Skull"
+    };
+
+    const getCat = name =>
+      VEHICLES.has(name) ? "Vehicles" :
+      DECOR.has(name) ? "Decor" :
+      MISC.has(name) ? "Misc" : "Mobs";
+
+    // Build unified entity list with grouped Boats (135 cards = 153 total YAML entities)
+    const ENTITIES = [
+      {
+        n: "Boat (any wood)",
+        e: "⛵",
+        m: 2,
+        cat: "Vehicles",
+        sub: WOODS.join(", ") + " · Acacia: unlimited in Nether, End & Spawn",
+        aliases: WOODS.map(w => w.toLowerCase() + " boat").join(" "),
+        tech: false,
+        auto: false
+      },
+      {
+        n: "Chest Boat (any wood)",
+        e: "📦",
+        m: 2,
+        cat: "Vehicles",
+        sub: "All 10 wood types",
+        aliases: WOODS.map(w => w.toLowerCase() + " chest boat").join(" "),
+        tech: false,
+        auto: false
+      }
+    ];
+
+    for (const k in RAW_LIMITS) {
+      RAW_LIMITS[k].split(",").forEach(n => {
+        ENTITIES.push({
+          n,
+          e: EMOJI[n] || "✨",
+          m: +k,
+          cat: getCat(n),
+          sub: "",
+          aliases: "",
+          tech: TECHNICAL.has(n),
+          auto: AUTOCLEAN.has(n)
+        });
+      });
+    }
+
+    const ENTITY_MAP = Object.fromEntries(ENTITIES.map(e => [e.n, e]));
+    const TOTAL_ENTITIES = ENTITIES.reduce((t, e) => t + (e.n.includes("(any wood)") ? WOODS.length : 1), 0);
+    const TIER_NAMES = ["🦇 Disabled", "🌰 Tiny", "🌱 Small", "🌿 Medium", "🌲 Large", "🌌 Unlimited"];
+    const getTier = m => m === 0 ? 0 : m >= 999 ? 5 : m <= 3 ? 1 : m <= 8 ? 2 : m <= 15 ? 3 : 4;
+
+    // NO Disabled tier chip — Bat (0) is only shown when explicitly searched
+    const TIER_CHIPS = [
+      { k: "All", label: "✨ All", fn: m => m > 0 },
+      { k: "Tiny 1-3", label: "🌰 Tiny 1-3", fn: m => m >= 1 && m <= 3 },
+      { k: "Small 4-8", label: "🌱 Small 4-8", fn: m => m >= 4 && m <= 8 },
+      { k: "Medium 9-15", label: "🌿 Medium 9-15", fn: m => m >= 9 && m <= 15 },
+      { k: "Large 16+", label: "🌲 Large 16+", fn: m => m >= 16 && m < 999 },
+      { k: "Unlimited", label: "🌌 Unlimited", fn: m => m >= 999 }
+    ];
+    const TIER_FN = Object.fromEntries(TIER_CHIPS.map(t => [t.k, t.fn]));
+
+    const CAT_PILLS = [
+      { k: "All", label: "✨ All" },
+      { k: "Mobs", label: "🐾 Mobs" },
+      { k: "Vehicles", label: "⛵ Vehicles" },
+      { k: "Decor", label: "🖼️ Decor" },
+      { k: "Misc", label: "✨ Misc" }
+    ];
+
+    const TIER_BLOBS = {
+      "All": ["var(--grad1)", "var(--grad2)"],
+      "Tiny 1-3": ["#37b0cc", "#9be7f5"],
+      "Small 4-8": ["#4789eb", "#9cc8ff"],
+      "Medium 9-15": ["#7880e6", "#c3c8ff"],
+      "Large 16+": ["#de665d", "#ffc2bd"],
+      "Unlimited": ["#d9a738", "#ffe6a8"]
+    };
+
+    let curTier = "All";
+    let curCat = "All";
+    let exact = "";
+
+    /* =========================================================
+       TOAST & CLIPBOARD HELPER
+       ========================================================= */
+    let toastTimer;
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function syncUrl(q) {
+      try { const u = new URL(location.href); q ? u.searchParams.set("q", q) : u.searchParams.delete("q"); history.replaceState(null, "", u); } catch (e) {}
+    }
+    function copyText(text, label, msg) {
+      const ok = () => showToast(msg || `🔗 Copied! Direct link for ${label}`);
+      const legacy = () => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.cssText = "position:fixed;opacity:0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy") ? ok() : showToast("Could not copy link"); }
+        catch (e) { showToast("Could not copy link"); }
+        ta.remove();
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(ok, legacy);
+      } else {
+        legacy();
+      }
+    }
+
+    /* =========================================================
+       RENDER BLOCKS & MOB GROUPS
+       ========================================================= */
+    $("blocks").innerHTML = BLOCKS.map((b, i) => `
+      <div class="card featured big u6 clickable" style="--i:${i}" data-check="${b.n}" role="button" tabindex="0">
+        <h3>${b.e} ${b.n}</h3>
+        <div class="num">${b.m}</div>
+        <small>max per chunk</small>
+      </div>
+    `).join("");
+
+    $("groups").innerHTML = GROUPS.map((g, i) => `
+      <div class="card featured big u7" style="--i:${i}">
+        <div class="grp-head">
+          <h3>${g.e} ${g.n}</h3>
+          <button type="button" class="grp-btn" data-open-group="${g.n}">🧮 Check Group</button>
+        </div>
+        <div class="num">${g.m}</div>
+        <small>combined per 3×3 area</small>
+        <div class="grp-note">${g.note}</div>
+        <div class="grp-worlds">🌍 ${g.worlds.join(", ")}</div>
+        <div class="tags">
+          ${g.mobs.map(m => `<button type="button" class="tag-btn" data-jump-mob="${m}">${EMOJI[m] || "🐾"} ${m} · ${ENTITY_MAP[m]?.m ?? "?"}</button>`).join("")}
+        </div>
+      </div>
+    `).join("");
+
+    $("blocks").addEventListener("click", e => {
+      const card = e.target.closest("[data-check]");
+      if (card) openInChecker(card.dataset.check);
+    });
+    $("blocks").addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        const card = e.target.closest("[data-check]");
+        if (card) { e.preventDefault(); openInChecker(card.dataset.check); }
+      }
+    });
+
+    $("groups").addEventListener("click", e => {
+      const grpBtn = e.target.closest("[data-open-group]");
+      if (grpBtn) { openGroupCalculator(grpBtn.dataset.openGroup); return; }
+      const tagBtn = e.target.closest("[data-jump-mob]");
+      if (tagBtn) jumpToEntity(tagBtn.dataset.jumpMob);
+    });
+
+    /* =========================================================
+       LIMIT CHECKER (SINGLE ITEM + GROUP CALCULATOR)
+       ========================================================= */
+    const mobGroupMembership = {};
+    GROUPS.forEach(g => g.mobs.forEach(m => (mobGroupMembership[m] = mobGroupMembership[m] || []).push(`${g.n} (${g.m} combined)`)));
+
+    const CHECKER_ITEMS = [
+      ...BLOCKS.map(b => ({ group: "🧱 Blocks (per chunk)", n: b.n, e: b.e, l: b.m, u: "chunk" })),
+      ...GROUPS.map(g => ({ group: "🐾 Mob groups (3×3 area)", n: g.n + " group", e: g.e, l: g.m, u: "area" })),
+      ...ENTITIES.slice().sort((a, b) => a.n.localeCompare(b.n)).map(e => ({
+        group: "📋 Entities (3×3 area)", n: e.n, e: e.e, l: e.m, u: "area", g: mobGroupMembership[e.n], a: e.auto
+      }))
+    ];
+
+    const sel = $("cs");
+    function populateCheckerSelect(filterStr = "") {
+      const q = filterStr.toLowerCase().trim();
+      const prevVal = sel.value;
+      sel.innerHTML = "";
+      const groupsOrder = ["🧱 Blocks (per chunk)", "🐾 Mob groups (3×3 area)", "📋 Entities (3×3 area)"];
+      let firstIdx = null;
+      groupsOrder.forEach(gLabel => {
+        const matching = CHECKER_ITEMS
+          .map((item, idx) => ({ item, idx }))
+          .filter(({ item }) => item.group === gLabel && (!q || item.n.toLowerCase().includes(q)));
+        if (!matching.length) return;
+        const og = document.createElement("optgroup");
+        og.label = gLabel;
+        matching.forEach(({ item, idx }) => {
+          const op = document.createElement("option");
+          op.value = idx;
+          op.textContent = `${item.e} ${item.n}`;
+          if (firstIdx === null) firstIdx = String(idx);
+          og.appendChild(op);
+        });
+        sel.appendChild(og);
+      });
+      if (prevVal && [...sel.options].some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      } else if (firstIdx !== null) {
+        sel.value = firstIdx;
+      }
+      updateSingleChecker();
+    }
+
+    let lastStatus = "", quietCat = false, chkReady = false;
+    function updateSingleChecker() {
+      const o = CHECKER_ITEMS[sel.value];
+      if (!o) {
+        $("cb").style.width = "0%";
+        $("cr").textContent = "No matching item found.";
+        return;
+      }
+      const n = Math.max(0, Math.floor(+$("cn").value || 0));
+      let st = "", msg = "", col = "#357cf2", p = 0;
+
+      if (o.l === 0) {
+        st = n > 0 ? "over" : "disabled";
+        col = "#e5534b";
+        p = n > 0 ? 100 : 0;
+        msg = n > 0
+          ? `🦇 ${o.n} is disabled (Limit: 0). Remove ${n}.`
+          : `🦇 ${o.n} — Disabled server-wide (Limit: 0).`;
+      } else if (o.l >= 999) {
+        st = "free";
+        col = "#4aa3ec";
+        msg = `🌌 ${o.n} has no limit.`;
+      } else {
+        p = Math.min(n / o.l, 1) * 100;
+        if (!n) {
+          msg = `Limit: ${o.l} per ${o.u === "chunk" ? "chunk" : "3×3 chunk area"}. Type how many you have.`;
+        } else if (n > o.l) {
+          st = "over"; col = "#e5534b";
+          msg = `⚠️ Over limit by ${n - o.l}. Remove ${n - o.l} to stay at ${o.l}.`;
+        } else if (n === o.l) {
+          st = "full"; col = "#e0a02e";
+          msg = `✨ At max (${o.l}/${o.l}). No room for more.`;
+        } else if (n / o.l >= 0.8) {
+          st = "near"; col = "#e0a02e";
+          msg = `⚡ Almost full: ${o.l - n} left out of ${o.l}.`;
+        } else {
+          st = "ok";
+          msg = `✅ Good: ${o.l - n} left out of ${o.l}.`;
+        }
+      }
+
+      if (st === "over" && o.a !== undefined && o.l > 0) msg += o.a ? " 🧹 Auto-clean will trim the excess." : " Not auto-cleaned: remove extras yourself.";
+      $("cb").style.width = p + "%";
+      $("cb").style.background = col;
+      $("cr").textContent = msg + (o.g ? ` Also counts toward ${o.g.join(" and ")}.` : "");
+
+      if (st && st !== lastStatus && window.catSay && !quietCat) {
+        const line = { over: "Over the cap!", full: "Right at the cap!", near: "Nearly full!", ok: "Plenty of room!", free: "No limit here!", disabled: "No bats on Mokoko!" }[st];
+        if (line) window.catSay(line);
+      }
+      lastStatus = st;
+      if (chkReady) try { localStorage.setItem("mk-chk", JSON.stringify({ n: o.n, c: $("cn").value })); } catch (e) {}
+    }
+
+    $("cs-filter").addEventListener("input", e => populateCheckerSelect(e.target.value));
+    sel.addEventListener("change", () => { lastStatus = ""; updateSingleChecker(); });
+    $("cn").addEventListener("input", updateSingleChecker);
+    $("cn-dec").onclick = () => {
+      $("cn").value = Math.max(0, Math.floor(+$("cn").value || 0) - 1);
+      updateSingleChecker();
+    };
+    $("cn-inc").onclick = () => {
+      $("cn").value = Math.max(0, Math.floor(+$("cn").value || 0) + 1);
+      updateSingleChecker();
+    };
+
+    function setCheckerTab(mode) {
+      const isSingle = mode === "single";
+      $("tab-single").classList.toggle("on", isSingle);
+      $("tab-group").classList.toggle("on", !isSingle);
+      $("tab-single").setAttribute("aria-selected", isSingle);
+      $("tab-group").setAttribute("aria-selected", !isSingle);
+      $("panel-single").hidden = !isSingle;
+      $("panel-group").hidden = isSingle;
+    }
+    $("tab-single").onclick = () => setCheckerTab("single");
+    $("tab-group").onclick = () => setCheckerTab("group");
+
+    function openInChecker(name) {
+      syncUrl(name);
+      setCheckerTab("single");
+      $("cs-filter").value = "";
+      populateCheckerSelect("");
+      const idx = CHECKER_ITEMS.findIndex(i => i.n === name);
+      if (idx !== -1) {
+        sel.value = String(idx);
+        lastStatus = "";
+        updateSingleChecker();
+      }
+      $("checker-sec").scrollIntoView({ behavior: "smooth" });
+      $("cn").focus({ preventScroll: true });
+      $("cn").select();
+    }
+
+    // Group Calculator Logic with +/- Steppers
+    let activeGroup = "Animals";
+    const groupCounts = { Animals: {}, Monsters: {} };
+
+    function renderGroupCalculator() {
+      const g = GROUPS.find(x => x.n === activeGroup);
+      document.querySelectorAll(".grp-switch button").forEach(b => b.classList.toggle("on", b.dataset.g === activeGroup));
+      $("grp-inputs").innerHTML = g.mobs.map(m => {
+        const cap = ENTITY_MAP[m]?.m ?? 999;
+        const val = groupCounts[activeGroup][m] || 0;
+        const overInd = val > cap;
+        return `
+          <div class="grp-field ${overInd ? "warn" : ""}" data-mob-field="${m}">
+            <label for="gi-${m}">${EMOJI[m] || "🐾"} ${m} <span>max ${cap}</span></label>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-step="-1" data-mob="${m}" aria-label="Decrease ${m}">−</button>
+              <input id="gi-${m}" type="number" min="0" value="${val}" data-mob="${m}">
+              <button type="button" class="step-btn" data-step="1" data-mob="${m}" aria-label="Increase ${m}">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      updateGroupTotals();
+    }
+
+    function updateGroupTotals() {
+      const g = GROUPS.find(x => x.n === activeGroup);
+      let total = 0;
+      const indWarnings = [];
+      g.mobs.forEach(m => {
+        const v = Math.max(0, Math.floor(groupCounts[activeGroup][m] || 0));
+        total += v;
+        const cap = ENTITY_MAP[m]?.m ?? 999;
+        const field = document.querySelector(`[data-mob-field="${m}"]`);
+        if (field) field.classList.toggle("warn", v > cap);
+        if (v > cap) indWarnings.push(`${m} (${v}/${cap})`);
+      });
+
+      const pct = Math.min(total / g.m, 1) * 100;
+      let col = "#357cf2", msg = "";
+      if (total === 0) {
+        msg = `0 / ${g.m} ${g.n} in this 3×3 area.`;
+      } else if (total > g.m) {
+        col = "#e5534b";
+        msg = `⚠️ ${total} / ${g.m} — Over by ${total - g.m}!`;
+      } else if (total === g.m) {
+        col = "#e0a02e";
+        msg = `✨ ${total} / ${g.m} — Right at the group cap.`;
+      } else if (total / g.m >= 0.8) {
+        col = "#e0a02e";
+        msg = `⚡ ${total} / ${g.m} — Almost full (${g.m - total} left).`;
+      } else {
+        msg = `✅ ${total} / ${g.m} — Good (${g.m - total} left).`;
+      }
+
+      if (indWarnings.length) {
+        col = "#e5534b";
+        msg += ` Individual cap exceeded: ${indWarnings.join(", ")}.`;
+      }
+      $("gcb").style.width = pct + "%";
+      $("gcb").style.background = col;
+      $("gcr").textContent = msg;
+    }
+
+    document.querySelector(".grp-switch").addEventListener("click", e => {
+      const btn = e.target.closest("[data-g]");
+      if (!btn) return;
+      activeGroup = btn.dataset.g;
+      renderGroupCalculator();
+    });
+
+    $("grp-inputs").addEventListener("click", e => {
+      const btn = e.target.closest(".step-btn");
+      if (!btn) return;
+      const m = btn.dataset.mob;
+      const delta = +btn.dataset.step;
+      const cur = groupCounts[activeGroup][m] || 0;
+      const next = Math.max(0, cur + delta);
+      groupCounts[activeGroup][m] = next;
+      const inp = $(`gi-${m}`);
+      if (inp) inp.value = next;
+      updateGroupTotals();
+    });
+
+    $("grp-inputs").addEventListener("input", e => {
+      const m = e.target.dataset.mob;
+      if (!m) return;
+      groupCounts[activeGroup][m] = Math.max(0, Math.floor(+e.target.value || 0));
+      updateGroupTotals();
+    });
+
+    $("grp-reset").onclick = () => {
+      groupCounts[activeGroup] = {};
+      renderGroupCalculator();
+    };
+
+    function openGroupCalculator(groupName) {
+      activeGroup = groupName;
+      setCheckerTab("group");
+      renderGroupCalculator();
+      $("checker-sec").scrollIntoView({ behavior: "smooth" });
+    }
+
+    /* =========================================================
+       ENTITY GRID, FILTERS, SEARCH & URL DEEP-LINKING
+       ========================================================= */
+    $("cats").innerHTML = CAT_PILLS.map(c =>
+      `<button type="button" data-cat="${c.k}" class="${c.k === "All" ? "on" : ""}">${c.label}</button>`
+    ).join("");
+
+    $("chips").innerHTML = TIER_CHIPS.map(t =>
+      `<button type="button" data-k="${t.k}" class="${t.k === "All" ? "on" : ""}">${t.label}</button>`
+    ).join("");
+
+    function renderGrid(quiet = false) {
+      $("grid").classList.toggle("quiet", quiet === true);
+      document.querySelectorAll("#cats button, #chips button").forEach(b =>
+        b.setAttribute("aria-pressed", b.classList.contains("on")));
+      const q = $("q").value.toLowerCase().trim();
+      const s = $("sort").value;
+      const showTech = $("tech").checked;
+      if (exact && $("q").value !== exact) exact = "";
+      $("clear-filters").hidden = !(q || curCat !== "All" || curTier !== "All");
+      $("q-clear").hidden = !$("q").value;
+
+      const totalCards = ENTITIES.length; // 135 cards (153 YAML entities with 20 boats grouped into 2)
+      const hiddenTech = showTech ? 0 : ENTITIES.filter(e => e.tech).length;
+      const list = ENTITIES.filter(e => {
+        if (!showTech && e.tech) return false;
+        if (e.m === 0) {
+          // Bat is ONLY shown when explicitly searched (e.g., "bat")
+          return q.length > 0 && e.n.toLowerCase().includes(q);
+        }
+        if (curCat !== "All" && e.cat !== curCat) return false;
+        if (!TIER_FN[curTier](e.m)) return false;
+        if (exact) return e.n === exact;
+        if (q) {
+          const hay = (e.n + " " + e.aliases + " " + e.sub).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) =>
+        s === "lo" ? a.m - b.m || a.n.localeCompare(b.n) :
+        s === "hi" ? b.m - a.m || a.n.localeCompare(b.n) :
+        a.n.localeCompare(b.n)
+      );
+
+      if (!list.length) {
+        $("count").textContent = "No matches";
+        $("count").title = "";
+        $("grid").innerHTML = `
+          <div class="empty">
+            <div class="e-icon">❄️</div>
+            <h3>Nothing here but snow...</h3>
+            <p>Try searching for a different mob or clearing your filters.</p>
+            <button type="button" id="reset-filters">🔄 Reset filters</button>
+          </div>
+        `;
+        if (window.catSay && q) window.catSay("No such mob here...");
+        return;
+      }
+
+      const notes = [`the ${WOODS.length * 2} boats share 2 cards`];
+      if (hiddenTech > 0) notes.push(`${hiddenTech} technical entities hidden`);
+      if (!q) notes.push("bats disabled");
+      $("count").textContent = `Displaying ${list.length} of ${totalCards} cards, covering ${TOTAL_ENTITIES} entities in all (${notes.join("; ")}).`;
+      const grid = $("grid");
+      const cardHTML = (e, idx) => `
+        <div class="card clickable u${getTier(e.m)}" style="--i:${Math.min(idx, 12)}" data-check="${e.n}">
+          <div class="row">
+            <h3>${e.e} <button type="button" class="card-open" data-check="${e.n}">${e.n}</button></h3>
+            <span class="num">${e.m >= 999 ? "&infin;" : e.m}</span>
+          </div>
+          ${e.sub ? `<div class="card-sub">${e.sub}</div>` : ""}
+          <div class="card-foot">
+            <span class="lab">${TIER_NAMES[getTier(e.m)]}${e.auto ? ` <span class="auto">🧹 Auto-cleaned if over limit</span>` : ""}</span>
+          </div>
+        </div>
+      `;
+      grid.querySelectorAll(":scope > .empty").forEach(x => x.remove());
+      const old = new Map([...grid.children].map(c => [c.dataset.check, c]));
+      let fresh = 0;
+      list.forEach((e, idx) => {
+        let el = old.get(e.n);
+        if (el) { old.delete(e.n); el.classList.add("seen"); el.classList.remove("hl"); }
+        else { const t = document.createElement("template"); t.innerHTML = cardHTML(e, fresh++).trim(); el = t.content.firstElementChild; }
+        if (grid.children[idx] !== el) grid.insertBefore(el, grid.children[idx] || null);
+      });
+      old.forEach(el => el.remove());
+      if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
+        [...grid.children].slice(0, 24).forEach((el, i) => {
+          el.getAnimations().forEach(a => a.cancel());
+          el.animate(
+            [{ opacity: 0, transform: "translateY(14px) scale(.97)" }, { opacity: 1, transform: "none" }],
+            { duration: 380, delay: Math.min(i, 12) * 22, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" }
+          );
+        });
+      }
+    }
+
+    function resetAllFilters() {
+      $("q").value = "";
+      exact = ""; syncUrl("");
+      curCat = "All";
+      curTier = "All";
+      document.querySelectorAll("#cats button").forEach(b => b.classList.toggle("on", b.dataset.cat === "All"));
+      document.querySelectorAll("#chips button").forEach(b => b.classList.toggle("on", b.dataset.k === "All"));
+      renderGrid();
+    }
+
+    function jumpToEntity(name) {
+      curCat = "All";
+      curTier = "All";
+      document.querySelectorAll("#cats button").forEach(b => b.classList.toggle("on", b.dataset.cat === "All"));
+      document.querySelectorAll("#chips button").forEach(b => b.classList.toggle("on", b.dataset.k === "All"));
+      $("q").value = name;
+      exact = name; syncUrl(name);
+      renderGrid();
+      void $("grid").offsetWidth;
+      $("grid").firstElementChild?.classList.add("hl");
+      $("entities-sec").scrollIntoView({ behavior: "smooth" });
+    }
+
+    $("cats").addEventListener("click", e => {
+      const c = e.target.dataset.cat;
+      if (!c) return;
+      curCat = c;
+      document.querySelectorAll("#cats button").forEach(b => b.classList.toggle("on", b.dataset.cat === c));
+      renderGrid();
+    });
+
+    $("chips").addEventListener("click", e => {
+      const k = e.target.dataset.k;
+      if (!k) return;
+      curTier = k;
+      document.querySelectorAll("#chips button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+      document.documentElement.style.setProperty("--grad1", TIER_BLOBS[k][0]);
+      document.documentElement.style.setProperty("--grad2", TIER_BLOBS[k][1]);
+      document.querySelector(".b1").style.transform = `translate(${Math.random() * 10 - 5}%,${Math.random() * 10 - 5}%) scale(${1 + Math.random() * .1})`;
+      document.querySelector(".b2").style.transform = `translate(${Math.random() * 10 - 5}%,${Math.random() * 10 - 5}%) scale(${1 + Math.random() * .1})`;
+      renderGrid();
+    });
+
+    $("sort").addEventListener("change", () => renderGrid());
+    $("tech").addEventListener("change", () => renderGrid());
+    $("q").addEventListener("input", () => {
+      if (!$("cat").classList.contains("awake") && $("q").value.trim().length > 0 && window.catSay) {
+        window.catSay("Looking for a limit?");
+      }
+      syncUrl($("q").value.trim());
+      renderGrid(true);
+    });
+
+    $("grid").addEventListener("click", e => {
+      if (e.target.id === "reset-filters") { resetAllFilters(); return; }
+      const shareBtn = e.target.closest("[data-share]");
+      if (shareBtn) {
+        e.stopPropagation();
+        const name = shareBtn.dataset.share;
+        const url = new URL(location.href);
+        url.searchParams.set("q", name);
+        copyText(url.toString(), name);
+        return;
+      }
+      const card = e.target.closest("[data-check]");
+      if (card) openInChecker(card.dataset.check);
+    });
+
+    $("clear-filters").onclick = resetAllFilters;
+    $("q-clear").onclick = () => {
+      $("q").value = "";
+      exact = ""; syncUrl("");
+      renderGrid();
+      $("q").focus();
+    };
+
+    // Keyboard shortcuts: / to search, Esc to clear
+    document.addEventListener("keydown", e => {
+      const tag = document.activeElement?.tagName;
+      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+        e.preventDefault();
+        $("q").focus();
+      }
+      if (e.key === "Escape" && document.activeElement === $("q")) {
+        $("q").value = "";
+        $("q").blur();
+        renderGrid();
+      }
+    });
+
+    /* =========================================================
+       INTERACTIVE SLEEPY CAT & WEB AUDIO SYNTH
+       ========================================================= */
+    (() => {
+      const c = $("cat"), w = $("cw"), t = c.querySelector(".bub text"), rc = c.querySelector(".bub rect");
+      const M = ["Mind the chunk limits!", "Welcome to Mokoko!", "Tidy farms, happy server.", "Hoppers: 24 per chunk!", "Purr... chunks are calm.", "Try the Limit Checker!"];
+      const rm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+      let i = 0, tm, ac, mst;
+      let off = false;
+      try { off = localStorage.getItem("mk-sound") === "0"; } catch (e) {}
+
+      function bus() {
+        if (!mst) {
+          mst = ac.createGain();
+          mst.gain.value = .7;
+          const dl = ac.createDelay(), fb = ac.createGain(), wt = ac.createGain();
+          dl.delayTime.value = .26; fb.gain.value = .3; wt.gain.value = .32;
+          mst.connect(ac.destination); mst.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wt); wt.connect(ac.destination);
+        }
+        return mst;
+      }
+
+      // Soft, low, lullaby-like voice: slow-attack sine tones + a faint purr, softened by the echo bus
+      function meow(shocked = false) {
+        if (off) return;
+        try {
+          ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+          if (ac.state === "suspended") ac.resume();
+          const out = bus(), t0 = ac.currentTime, j = 1 + (Math.random() * .05 - .025);
+          const tone = (at, freq, dur, vol, glide = 1) => {
+            const s0 = t0 + at, o = ac.createOscillator(), o2 = ac.createOscillator(), h = ac.createGain(), f = ac.createBiquadFilter(), g = ac.createGain();
+            o.type = o2.type = "sine"; f.type = "lowpass"; f.frequency.value = 650; f.Q.value = .3; h.gain.value = .16;
+            o.frequency.setValueAtTime(freq * j, s0); o2.frequency.setValueAtTime(freq * 2 * j, s0);
+            o.frequency.exponentialRampToValueAtTime(freq * j * glide, s0 + dur); o2.frequency.exponentialRampToValueAtTime(freq * 2 * j * glide, s0 + dur);
+            g.gain.setValueAtTime(0.0001, s0); g.gain.linearRampToValueAtTime(vol, s0 + dur * .38); g.gain.exponentialRampToValueAtTime(.0005, s0 + dur);
+            o.connect(f); o2.connect(h); h.connect(f); f.connect(g); g.connect(out);
+            [o, o2].forEach(x => { x.start(s0); x.stop(s0 + dur + .05); });
+          };
+          const purr = (at, dur, vol) => {
+            const s0 = t0 + at, o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), f = ac.createBiquadFilter(), g = ac.createGain();
+            o.type = "triangle"; o.frequency.value = 58; f.type = "lowpass"; f.frequency.value = 240;
+            l.frequency.value = 21; lg.gain.value = vol * .5; l.connect(lg); lg.connect(g.gain);
+            g.gain.setValueAtTime(0.0001, s0); g.gain.linearRampToValueAtTime(vol, s0 + dur * .3); g.gain.linearRampToValueAtTime(0.0001, s0 + dur);
+            o.connect(f); f.connect(g); g.connect(out);
+            [o, l].forEach(x => { x.start(s0); x.stop(s0 + dur + .05); });
+          };
+          if (shocked) { tone(0, 262, .28, .05, .8); return; }
+          switch (c.dataset.cs) {
+            case "scarf": tone(0, 196, .8, .09, .98); tone(.38, 165, 1, .08, .97); purr(.1, 1.1, .02); break;
+            case "muffs": tone(0, 147, 1.3, .1, 1.02); purr(0, 1.4, .03); break;
+            case "crown": [196, 247, 294].forEach((n, k) => tone(k * .26, n, .9, .07)); purr(.1, 1.2, .015); break;
+            case "hood": tone(0, 175, 1.2, .09, .96); purr(0, 1.3, .028); break;
+            default: tone(0, 220, 1, .09, 1.04); purr(.15, 1, .022);
+          }
+        } catch (e) { console.warn("voice", e); }
+      }
+
+      function fitBubble() {
+        try {
+          const width = t.getComputedTextLength() + 30;
+          rc.setAttribute("x", 4);
+          rc.setAttribute("width", width);
+          t.setAttribute("x", 4 + width / 2);
+        } catch (e) {}
+      }
+
+      function pet(msg, shocked = false) {
+        if (typeof msg !== "string") meow(shocked);
+        t.textContent = typeof msg === "string" ? msg : M[i++ % M.length];
+        fitBubble();
+        c.classList.add("awake");
+        c.classList.toggle("shocked", shocked);
+        if (!rm && !shocked) {
+          for (let k = 0; k < 3; k++) {
+            const h = document.createElement("span");
+            h.className = "heart";
+            const em = (window.mkEM && window.mkEM[c.dataset.cs]) || ["❄️"];
+            h.textContent = em[Math.floor(Math.random() * em.length)];
+            h.style.left = (52 + Math.random() * 30) + "%";
+            h.style.top = (25 + Math.random() * 15) + "%";
+            h.style.animationDelay = (k * 120) + "ms";
+            w.appendChild(h);
+            setTimeout(() => h.remove(), 1700);
+          }
+        }
+        clearTimeout(tm);
+        tm = setTimeout(() => {
+          c.classList.remove("awake", "shocked");
+          $("eyeL").style.transform = "";
+          $("eyeR").style.transform = "";
+        }, 3500);
+      }
+
+      const sn = $("sn");
+      const updateSoundBtn = () => {
+        sn.querySelector(".mi-ico").textContent = off ? "🔇" : "🔊";
+        sn.querySelector(".mi-lab").textContent = off ? "Sound: off" : "Sound: on";
+      };
+      updateSoundBtn();
+      sn.onclick = () => {
+        off = !off;
+        try { localStorage.setItem("mk-sound", off ? "0" : "1"); } catch (e) {}
+        updateSoundBtn();
+        if (!off) meow();
+      };
+
+      window.mkMeow = meow;
+      window.catSay = pet;
+
+      $("c-tail").addEventListener("click", e => { e.stopPropagation(); pet("Hey! Not the tail!", true); });
+      c.addEventListener("click", () => pet());
+      c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pet(); } });
+
+      const el = $("eyeL"), er = $("eyeR");
+      document.addEventListener("mousemove", e => {
+        if (!c.classList.contains("awake") || c.classList.contains("shocked")) return;
+        const r = c.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width * 0.6)) / 80;
+        const dy = (e.clientY - (r.top + r.height * 0.5)) / 80;
+        const ax = Math.max(-3, Math.min(3, dx));
+        const ay = Math.max(-3, Math.min(1.5, dy));
+        el.style.transform = `translate(${ax}px,${ay}px)`;
+        er.style.transform = `translate(${ax}px,${ay}px)`;
+      });
+    })();
+
+    /* =========================================================
+       OUTFIT SWITCHER, THEME TOGGLE, SNOWFLAKES & SCROLL
+       ========================================================= */
+    (() => {
+      const c = $("cat"), btn = $("cst");
+      const labels = { beanie: "🧶 Builder", scarf: "🧣 Farmer", muffs: "🎧 Lag Guard", crown: "👑 Admin", hood: "☃️ Night Watch" };
+      const order = Object.keys(labels);
+      const msgs = { beanie: "Build on, I'll watch!", scarf: "Tidy farms, happy me!", muffs: "Shh... lag-free zone.", crown: "Stay under the cap!", hood: "Night watch on duty!" };
+      window.mkEM = { beanie: ["🧶", "❄️"], scarf: ["🧣", "❄️"], muffs: ["🎧", "❄️"], crown: ["👑", "❄️"], hood: ["☃️", "❄️"] };
+
+      try {
+        const saved = localStorage.getItem("mk-cs");
+        if (order.includes(saved)) {
+          c.dataset.cs = saved;
+          btn.title = "Change outfit (now: " + labels[saved] + ")";
+        }
+      } catch (e) {}
+
+      btn.onclick = () => {
+        const next = order[(order.indexOf(c.dataset.cs) + 1) % order.length];
+        c.dataset.cs = next;
+        btn.title = "Change outfit (now: " + labels[next] + ")";
+        try { localStorage.setItem("mk-cs", next); } catch (e) {}
+        if (window.catSay) window.catSay(msgs[next]);
+        if (window.mkMeow) window.mkMeow();
+      };
+    })();
+
+    // Theme toggle
+    (() => {
+      const root = document.documentElement, btn = $("tg");
+      const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+      const updateBtn = () => {
+        btn.querySelector(".mi-ico").textContent = isDark() ? "☀️" : "🌙";
+        btn.querySelector(".mi-lab").textContent = isDark() ? "Switch to light mode" : "Switch to dark mode";
+      };
+      try { const saved = localStorage.getItem("mk-theme"); if (saved) root.dataset.theme = saved; } catch (e) {}
+      updateBtn();
+      btn.onclick = () => {
+        root.dataset.theme = isDark() ? "light" : "dark";
+        try { localStorage.setItem("mk-theme", root.dataset.theme); } catch (e) {}
+        updateBtn();
+      };
+    })();
+
+    // Snowflakes
+    if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
+      for (let i = 0; i < 34; i++) {
+        const s = document.createElement("i");
+        s.className = "pt";
+        const size = 3 + Math.random() * 5.5;
+        s.style.cssText = `left:${Math.random() * 98}%;width:${size}px;height:${size}px;--sw:${Math.random() * 220 - 110}px;animation-duration:${12 + Math.random() * 10}s,${3 + Math.random() * 3}s;animation-delay:${-Math.random() * 22}s,${-Math.random() * 5}s`;
+        document.body.appendChild(s);
+      }
+    }
+
+    // Back to top & scroll animation throttling
+    const btt = $("btt");
+    let scrollTimer;
+    window.addEventListener("scroll", () => {
+      btt.classList.toggle("show", window.scrollY > 300);
+      $("navbar").classList.toggle("compact", window.scrollY > 90);
+      document.documentElement.classList.add("sc");
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => document.documentElement.classList.remove("sc"), 160);
+    }, { passive: true });
+    btt.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+    /* =========================================================
+       INITIALIZE
+       ========================================================= */
+    $("chk-reset").onclick = () => {
+      $("cs-filter").value = ""; populateCheckerSelect("");
+      sel.selectedIndex = 0; $("cn").value = 0; lastStatus = "";
+      quietCat = true; updateSingleChecker(); quietCat = false;
+      showToast("🔄 Checker reset");
+    };
+    $("grp-copy").onclick = () => {
+      const g = GROUPS.find(x => x.n === activeGroup), c = groupCounts[activeGroup];
+      const parts = g.mobs.filter(m => c[m]).map(m => `${m} ${c[m]}/${ENTITY_MAP[m]?.m ?? "?"}`);
+      const total = g.mobs.reduce((t, m) => t + (c[m] || 0), 0);
+      copyText(`${g.n}: ${total}/${g.m} per 3×3 area` + (parts.length ? ` (${parts.join(", ")})` : ""), g.n, `📋 Copied ${g.n} summary`);
+    };
+    document.querySelector(".grp-switch").innerHTML = GROUPS.map(g => `<button type="button" data-g="${g.n}">${g.e} ${g.n} (${g.m})</button>`).join("");
+    const missing = GROUPS.flatMap(g => g.mobs).filter(m => !ENTITY_MAP[m]);
+    if (missing.length) showToast("⚠️ Data error: no limit found for " + missing.join(", "));
+    $("tech-count").textContent = ENTITIES.filter(e => e.tech).length;
+    /* =========================================================
+       UPDATES SECTION (old values vs. current data)
+       ========================================================= */
+    const UPD_OLD = {
+      chunk: { "Hopper": 12, "Observer": 12, "Piston": 12, "Sticky Piston": 12 },
+      group: { "Animals": 25 },
+      area: {
+        "Breeze": 999, "Cat": 999, "Copper Golem": 3, "Frog": 2, "Item Frame": 20, "Rabbit": 10,
+        "Silverfish": 10, "Small Fireball": 999, "Stray": 12, "Strider": 12, "Sulfur Cube": 12,
+        "Tadpole": 12, "Villager": 12, "Wolf": 15
+      }
+    };
+    (() => {
+      const fmt = v => v >= 999 ? "∞" : v;
+      const mk = (e, n, note, o, m) => ({
+        e, n, note, from: fmt(o), to: fmt(m), dir: m > o ? "up" : "down",
+        tag: o >= 999 ? "Now limited" : (m > o ? "+" : "−") + Math.abs(m - o)
+      });
+      const items = [];
+      BLOCKS.forEach(b => { const o = UPD_OLD.chunk[b.n]; if (o !== undefined && o !== b.m) items.push(mk(b.e, b.n, "per chunk", o, b.m)); });
+      GROUPS.forEach(g => { const o = UPD_OLD.group[g.n]; if (o !== undefined && o !== g.m) items.push(mk(g.e, g.n + " group", "combined per 3×3 area", o, g.m)); });
+      Object.keys(UPD_OLD.area).forEach(n => {
+        const en = ENTITY_MAP[n], o = UPD_OLD.area[n];
+        if (en && en.m !== o) items.push(mk(en.e, n, "per 3×3 area", o, en.m));
+      });
+      // Boats used to have a limit per wood; now they share one limit
+      const boatCap = ENTITY_MAP["Boat (any wood)"].m;
+      items.push(
+        { e: "⛵", n: "Boats (all woods except Acacia)", note: "per 3×3 area", from: "5–8", to: boatCap, dir: "down", tag: "Reduced" },
+        { e: "⛵", n: "Acacia Boat", note: "still unlimited in Nether, End & Spawn", from: "∞", to: boatCap, dir: "down", tag: "Now limited" },
+        { e: "📦", n: "Chest Boats (any wood)", note: "per 3×3 area", from: "∞", to: ENTITY_MAP["Chest Boat (any wood)"].m, dir: "down", tag: "Now limited" }
+      );
+      const added = [
+        { e: "⛵", n: "Poplar Boat", note: "per 3×3 area", to: boatCap, dir: "new", tag: "New" },
+        { e: "📦", n: "Poplar Chest Boat", note: "per 3×3 area", to: ENTITY_MAP["Chest Boat (any wood)"].m, dir: "new", tag: "New" },
+        { e: ENTITY_MAP["Cushion"].e, n: "Cushion", note: "technical entity", to: fmt(ENTITY_MAP["Cushion"].m), dir: "new", tag: "New" }
+      ];
+      const up = items.filter(i => i.dir === "up"), down = items.filter(i => i.dir === "down");
+      const icon = { up: "▲", down: "▼", new: "✚" };
+      const row = it => `
+        <div class="upd-row">
+          <div><span class="u-name">${it.e} ${it.n}</span><span class="u-note">${it.note}</span></div>
+          <div class="u-vals">${it.dir === "new" ? "" : `<s>${it.from}</s><i aria-hidden="true">→</i>`}<b>${it.to}</b></div>
+          <span class="u-tag">${icon[it.dir]} ${it.tag}</span>
+        </div>`;
+      const card = (dir, title, list) => list.length ? `
+        <div class="card featured upd-card ${dir}">
+          <h3>${title} (${list.length})</h3>
+          <div class="upd-rows">${list.map(row).join("")}</div>
+        </div>` : "";
+      $("upd-sum").innerHTML = [
+        up.length ? `<span class="upd-pill up">▲ ${up.length} increased</span>` : "",
+        down.length ? `<span class="upd-pill down">▼ ${down.length} reduced</span>` : "",
+        added.length ? `<span class="upd-pill new">✚ ${added.length} added</span>` : ""
+      ].join("");
+      $("upd-list").innerHTML = card("new", "✚ Added", added) + card("up", "▲ Increased", up) + card("down", "▼ Reduced", down);
+    })();
+    const blk = n => BLOCKS.find(b => b.n === n).m, pigN = ENTITY_MAP.Pig.m, cowN = ENTITY_MAP.Cow.m, anim = GROUPS[0].m;
+    const FV = { interval: CFG.interval, max: CFG.maxRemoved, wolf: CFG.wolf, autoN: AUTOCLEAN.size, hopper: blk("Hopper"), piston: blk("Piston"), observer: blk("Observer"), animals: anim, pig: pigN, cow: cowN, pigcow: pigN + cowN, left: anim - pigN - cowN, techN: ENTITIES.filter(e => e.tech).length };
+    document.querySelectorAll(".faq-item p").forEach(el => { el.innerHTML = el.innerHTML.replace(/\{(\w+)\}/g, (m, k) => FV[k] ?? m); });
+
+    populateCheckerSelect();
+    renderGroupCalculator();
+    try {
+      const sv = JSON.parse(localStorage.getItem("mk-chk") || "null");
+      const idx = sv ? CHECKER_ITEMS.findIndex(i => i.n === sv.n) : -1;
+      if (idx !== -1) { quietCat = true; sel.value = String(idx); $("cn").value = Math.max(0, Math.floor(+sv.c || 0)); updateSingleChecker(); quietCat = false; }
+    } catch (e) {}
+    chkReady = true;
+
+    // Calm mode
+    const calmBtn = $("calm"), root = document.documentElement;
+    const calmUI = () => { const on = root.classList.contains("calm"); calmBtn.setAttribute("aria-pressed", on); calmBtn.querySelector(".mi-lab").textContent = on ? "Calm mode: on" : "Calm mode: off"; calmBtn.querySelector(".mi-ico").textContent = on ? "🌿" : "🍃"; };
+    calmBtn.onclick = () => { root.classList.toggle("calm"); try { localStorage.setItem("mk-calm", root.classList.contains("calm") ? "1" : "0"); } catch (e) {} calmUI(); };
+    calmUI();
+
+    // Search shortcut button
+    $("srch").onclick = () => {
+      $("entities-sec").scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => $("q").focus({ preventScroll: true }), 450);
+    };
+
+    // Settings menu
+    (() => {
+      const b = $("set"), m = $("set-menu");
+      const close = () => { m.hidden = true; b.setAttribute("aria-expanded", "false"); };
+      b.onclick = e => {
+        e.stopPropagation();
+        const open = m.hidden;
+        m.hidden = !open;
+        b.setAttribute("aria-expanded", String(open));
+      };
+      document.addEventListener("click", e => { if (!m.hidden && !m.contains(e.target)) close(); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && !m.hidden) { close(); b.focus(); } });
+    })();
+
+    // Navbar scrollspy
+    const navLinks = [...document.querySelectorAll(".nav-track a")];
+    const setActive = href => navLinks.forEach(a => {
+      const on = a.getAttribute("href") === href;
+      a.classList.toggle("active", on);
+      on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
+    });
+    let spyLock = false, spyTimer;
+    const unlockSpySoon = () => {
+      clearTimeout(spyTimer);
+      spyTimer = setTimeout(() => { spyLock = false; updateSpy(); }, 160);
+    };
+    function updateSpy() {
+      if (spyLock) { unlockSpySoon(); return; }
+      let cur = null;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        cur = navLinks[navLinks.length - 1].getAttribute("href");
+      } else {
+        navLinks.forEach(a => {
+          const t = document.querySelector(a.getAttribute("href"));
+          if (t && t.getBoundingClientRect().top <= 140) cur = a.getAttribute("href");
+        });
+      }
+      setActive(cur);
+    }
+    // Clicking a link highlights it right away and ignores scroll updates until the smooth scroll ends
+    navLinks.forEach(a => a.addEventListener("click", () => {
+      setActive(a.getAttribute("href"));
+      spyLock = true;
+      unlockSpySoon();
+    }));
+    window.addEventListener("scroll", updateSpy, { passive: true });
+    window.addEventListener("resize", updateSpy);
+    updateSpy();
+
+    // Support ?q=EntityName deep link on load
+    const initQ = new URLSearchParams(location.search).get("q");
+    if (initQ) {
+      $("q").value = initQ;
+      renderGrid();
+      setTimeout(() => $("entities-sec").scrollIntoView({ behavior: "smooth" }), 120);
+    } else {
+      renderGrid();
+    }
+  </script>
+</body>
+</html>
